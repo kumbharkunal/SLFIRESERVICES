@@ -1,0 +1,58 @@
+{
+  "systems-hydrant": {
+    "src": "/images/systems/hydrant.webp",
+    "width": 1600,
+    "height": 1067,
+    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADwAQCdASoQAAsAA4BaJYgCdAEO9roBAAAA/vV1pxrAcmN2S3YEvKdcIAA=",
+    "placeholder": true,
+    "signature": "ph-v3:3x2:0.3,0.55:hydrant"
+  },
+  "systems-alarm": {
+    "src": "/images/systems/alarm.webp",
+    "width": 1600,
+    "height": 1067,
+    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADwAQCdASoQAAsAA4BaJYgCdAEO99D8twAA/vV2DZs53zINDXM2s5l8AAA=",
+    "placeholder": true,
+    "signature": "ph-v3:3x2:0.68,0.45:alarm"
+  },
+  "systems-pipeline": {
+    "src": "/images/systems/pipeline.webp",
+    "width": 1600,
+    "height": 1067,
+    "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAADQAQCdASoQAAsAA4BaJQBOgCHfNXpFgAD+9XWnNGX52Juw54X/hqgA",
+    "placeholder": true,
+    "signature": "ph-v3:3x2:0.5,0.5:pipeline"
+  },
+  "why-valve": {
+    "src": "/images/why/valve-macro.webp",
+    "width": 1200,
+    "height": 1800,
+    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASoQABgAPu1mqk4ppaOiMAgBMB2JYwCsADBhamWzaSAA/u/FVqne4xoXZTI+SfKkpHA6tbAyPkJDFKAA",
+    "placeholder": true,
+    "signature": "ph-v3:2x3:0.5,0.32:gauge"
+  },
+  "work-fabrication": {
+    "src": "/images/work/fabrication-site.webp",
+    "width": 1152,
+    "height": 864,
+    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAQCdASoQAAwAA4BaJQBOgCKhiZkAAPR3NpEj6YeLZLmiFwABB69RPv3PMkN1z3xE6NAlDtXi+VHDVV2aHO10/TDfAla658f59oAA",
+    "placeholder": false,
+    "signature": "src:1795716016730.383:1977532:4x3:0.5,0.5:1400"
+  },
+  "work-equipment": {
+    "src": "/images/work/equipment-display.webp",
+    "width": 1000,
+    "height": 750,
+    "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAQCdASoQAAwAA4BaJYwCdACxYQtcYAD+welvwUFAA/GWSjNDJ9pMIA/NztWGzOR7VLUPgZ6rN5IfIYcGB2SBmwzbpdW97zqCAe75hvI+eUSFsAVE9LMMf+BEgAAA",
+    "placeholder": false,
+    "signature": "src:1795716016770.1118:1914617:4x3:0.5,0.5:1400"
+  },
+  "work-office": {
+    "src": "/images/work/office-abbigere.webp",
+    "width": 1200,
+    "height": 1600,
+    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAwCdASoQABUAPu1iqU2ppaQiMAgBMB2JZQC7ADBdhJTgAP7v5guPkeUKuD47xUAKqR20+YMC54sT0oWv9s9YAAA=",
+    "placeholder": true,
+    "signature": "ph-v3:3x4:0.5,0.45:gauge"
+  }
+}

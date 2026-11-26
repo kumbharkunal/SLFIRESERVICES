@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* ───────────── Design tokens (see DESIGN.md) ───────────── */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #fbf7f1;
+  --color-paper-2: #f3ece2;
+  --color-charcoal: #484848;
+  --color-stone: #6b625b;
+  --color-ash: #b9afa6;
+  --color-soot-950: #15110e;
+  --color-soot-900: #2a2522;
+  --color-soot-800: #3a332e;
+  --color-red: #e64106;
+  --color-red-700: #b8330a;
+  --color-orange: #f48a09;
+  --color-amber: #f89908;
+
+  --font-display: var(--font-big-shoulders), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, "Cascadia Mono", monospace;
+
+  --text-display-xl: clamp(3.5rem, 2.4rem + 6.8vw, 11.5rem);
+  --text-display-xl--line-height: 0.86;
+  --text-display-xl--letter-spacing: -0.005em;
+  --text-display-l: clamp(2.75rem, 2rem + 4vw, 7rem);
+  --text-display-l--line-height: 0.9;
+  --text-display-l--letter-spacing: -0.004em;
+  --text-display-m: clamp(2.125rem, 1.7rem + 2.2vw, 4.25rem);
+  --text-display-m--line-height: 0.95;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.8vw, 2rem);
+  --text-h3--line-height: 1.05;
+  --text-body-l: 1.25rem;
+  --text-body-l--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.25;
+  --text-label--letter-spacing: 0.08em;
+
+  --radius-sign: 6px;
+  --radius-card: 14px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in-quart: cubic-bezier(0.55, 0, 1, 0.45);
+
+  --animate-pulse-ring: pulse-ring 1.6s var(--ease-out-expo) 2;
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+}
+
+/* ───────────── Base ───────────── */
+@layer base {
+  html {
+    background: var(--color-soot-950);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-soot-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-red-700);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--color-amber);
+  }
+  img,
+  svg {
+    display: block;
+  }
+  button {
+    cursor: pointer;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* ───────────── Type helpers ───────────── */
+@utility font-display-tight {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-variation-settings: "opsz" 72;
+}
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────── Surfaces ───────────── */
+@utility glass-dark {
+  background: rgb(21 17 14 / 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 10px 36px rgb(0 0 0 / 0.35);
+}
+@utility glass-light {
+  background: rgb(251 247 241 / 0.66);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgb(21 17 14 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 10px 28px rgb(42 37 34 / 0.12);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-dark {
+    background: rgb(21 17 14 / 0.94);
+  }
+  .glass-light {
+    background: rgb(251 247 241 / 0.94);
+  }
+}
+
+/* Dot grid behind technical drawings (6%). */
+@utility dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgb(72 72 72 / 0.16) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+@utility dot-grid-dark {
+  background-image: radial-gradient(circle at 1px 1px, rgb(251 247 241 / 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Powder-coat stipple — red sign surfaces only. */
+@utility powder-coat {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
+}
+
+/* Hazard stripe — used exactly twice (hero bottom edge, footer sign top). */
+@utility hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-amber) 0 10px,
+    var(--color-soot-950) 10px 20px
+  );
+}
+
+/* The logo's own gradient. */
+@utility fire-gradient {
+  background-image: linear-gradient(90deg, #f89908, #f48a09 45%, #e64106);
+}
+
+/* ───────────── Scrollbar (thin, fire-gradient thumb) ───────────── */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #1b1612;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f89908, #f48a09 50%, #e64106);
+  border: 2px solid #1b1612;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffad2e, #f89908 50%, #f04f12);
+}
+/* Chrome ignores ::-webkit-scrollbar once scrollbar-color is set, so this only applies elsewhere. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: #f48a09 #1b1612;
+    scrollbar-width: thin;
+  }
+}
+
+/* ───────────── Motion safety ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Long sections below the fold render lazily. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

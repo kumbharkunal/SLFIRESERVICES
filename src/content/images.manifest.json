@@ -1,0 +1,65 @@
+{
+  "systems-hydrant": {
+    "src": "images/systems/hydrant.png",
+    "ratio": [3, 2],
+    "focal": [0.3, 0.55],
+    "maxWidth": 1800,
+    "kind": "ai",
+    "pictogram": "hydrant",
+    "alt": "A technician in a helmet and gloves tightening a landing valve on a red hydrant riser in a basement"
+  },
+  "systems-alarm": {
+    "src": "images/systems/alarm.png",
+    "ratio": [3, 2],
+    "focal": [0.68, 0.45],
+    "maxWidth": 1800,
+    "kind": "ai",
+    "pictogram": "alarm",
+    "alt": "A technician testing a fire alarm control panel on an office corridor wall"
+  },
+  "systems-pipeline": {
+    "src": "images/systems/pipeline.png",
+    "ratio": [3, 2],
+    "focal": [0.5, 0.5],
+    "maxWidth": 1800,
+    "kind": "ai",
+    "pictogram": "pipeline",
+    "alt": "Red fire-fighting mains and valves in a pump room, with a pressure gauge in focus"
+  },
+  "why-valve": {
+    "src": "images/why/valve-macro.png",
+    "ratio": [2, 3],
+    "focal": [0.5, 0.32],
+    "maxWidth": 1200,
+    "kind": "ai",
+    "pictogram": "gauge",
+    "alt": "Close-up of a brass valve and pressure gauge on a red fire main"
+  },
+  "work-fabrication": {
+    "src": "images/work/fabrication-site.png",
+    "ratio": [4, 3],
+    "focal": [0.5, 0.5],
+    "maxWidth": 1400,
+    "kind": "real",
+    "pictogram": "pipeline",
+    "alt": "A large ring-stiffened steel vessel being fabricated on an open site"
+  },
+  "work-equipment": {
+    "src": "images/work/equipment-display.png",
+    "ratio": [4, 3],
+    "focal": [0.5, 0.5],
+    "maxWidth": 1400,
+    "kind": "real",
+    "pictogram": "hydrant",
+    "alt": "Sprinkler heads, valves and fittings laid out on a glass table"
+  },
+  "work-office": {
+    "src": "images/work/office-abbigere.png",
+    "ratio": [3, 4],
+    "focal": [0.5, 0.45],
+    "maxWidth": 1200,
+    "kind": "real",
+    "pictogram": "gauge",
+    "alt": "The SL Fire Service office reception in Abbigere"
+  }
+}
