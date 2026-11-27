@@ -14,7 +14,7 @@ const runsIdx = process.argv.indexOf("--runs");
 const runs = runsIdx > -1 ? Number(process.argv[runsIdx + 1]) : 1;
 await mkdir("qa/reports", { recursive: true });
 
-const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
+const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless=new", "--no-sandbox", ...(process.env.LH_FLAGS ?? "").split(" ").filter(Boolean)] });
 const results = [];
 for (const form of ["mobile", "desktop"]) {
   for (let r = 0; r < runs; r++) {
