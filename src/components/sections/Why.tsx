@@ -1,7 +1,8 @@
 import { MiniGauge } from "@/components/brand/Gauge";
 import { Choreo } from "@/components/motion/Choreo";
 import { SplitReveal } from "@/components/motion/SplitReveal";
-import { SlotImage } from "@/components/ui/SlotImage";
+import { SlotImage, slotInfo } from "@/components/ui/SlotImage";
+import { Gauge } from "@/components/brand/Gauge";
 import { business, flags, stats, why } from "@/content/site";
 
 export function Why() {
@@ -12,7 +13,15 @@ export function Why() {
           <div className="grid grid-cols-12 gap-x-6 gap-y-12">
             <div className="col-span-12 lg:col-span-5">
               <div data-reveal="clip" className="overflow-hidden rounded-card bg-soot-950 lg:sticky lg:top-28">
-                <SlotImage slot="why-valve" sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[4/5] lg:aspect-[2/3]" />
+                {slotInfo("why-valve").placeholder ? (
+                  <div className="dot-grid-dark relative grid aspect-[4/5] place-items-center overflow-hidden lg:aspect-[2/3]">
+                    <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(55% 45% at 50% 55%, rgb(248 153 8 / 0.2), rgb(230 65 6 / 0.06) 55%, transparent 75%)" }} />
+                    <Gauge idPrefix="why" intro={false} decorative className="relative w-[78%] drop-shadow-[0_30px_60px_rgb(0_0_0/0.55)]" />
+                    <span className="label-mono absolute bottom-5 left-5 text-white/55">Every system, pressure checked</span>
+                  </div>
+                ) : (
+                  <SlotImage slot="why-valve" sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[4/5] lg:aspect-[2/3]" />
+                )}
               </div>
             </div>
 

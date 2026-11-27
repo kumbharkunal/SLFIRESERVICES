@@ -20,16 +20,15 @@ const arc = (from: number, to: number, r: number) => {
 
 const ticks = Array.from({ length: 41 }, (_, i) => -120 + i * 6);
 
-type Props = { className?: string; intro?: boolean; idPrefix?: string };
+type Props = { className?: string; intro?: boolean; idPrefix?: string; decorative?: boolean };
 
-export function Gauge({ className, intro = true, idPrefix = "g" }: Props) {
+export function Gauge({ className, intro = true, idPrefix = "g", decorative = false }: Props) {
   const id = (s: string) => `${idPrefix}-${s}`;
   return (
     <svg
       viewBox="0 0 400 400"
       className={cn("gauge", className)}
-      role="img"
-      aria-label="Pressure gauge with its needle settled in the READY band"
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "Pressure gauge with its needle settled in the READY band" })}
     >
       <defs>
         <linearGradient id={id("bezel")} x1="0.15" y1="0" x2="0.85" y2="1">

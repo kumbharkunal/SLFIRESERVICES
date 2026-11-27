@@ -70,21 +70,18 @@ export function WhatsAppFab() {
   const [pastHero, setPastHero] = useState(false);
   const [nearEnd, setNearEnd] = useState(false);
   useEffect(() => {
-    const hero = document.getElementById("top");
-    const ends = [document.getElementById("contact"), document.querySelector("footer")].filter(Boolean) as Element[];
-    const seen = new Set<Element>();
-    const heroIo = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), { rootMargin: "0px 0px -35% 0px" });
-    // Contact and the footer carry their own WhatsApp links, so the floating button steps aside there.
-    const endIo = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      setNearEnd(seen.size > 0);
-    });
-    if (hero) heroIo.observe(hero);
-    ends.forEach((el) => endIo.observe(el));
-    return () => {
-      heroIo.disconnect();
-      endIo.disconnect();
+    // Looked up by id on every check, so re-rendered sections can't leave stale references.
+    const check = () => {
+      const vh = window.innerHeight;
+      const hero = document.getElementById("top");
+      const contact = document.getElementById("contact");
+      setPastHero(!!hero && hero.getBoundingClientRect().bottom < vh * 0.65);
+      // Contact and the footer carry their own WhatsApp links, so the floating button steps aside there.
+      setNearEnd(!!contact && contact.getBoundingClientRect().top < vh * 0.9);
     };
+    const st = ScrollTrigger.create({ start: 0, end: "max", onUpdate: check, onRefresh: check });
+    check();
+    return () => st.kill();
   }, []);
   const visible = pastHero && !nearEnd;
   return (

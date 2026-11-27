@@ -5,8 +5,8 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { mq } from "@/lib/motion";
 
 /**
- * Hero scroll-out: embers cool, the copy lifts away, the gauge settles back — and the next section's
- * gradient rim (the light source between heat and safe) brightens as it crosses.
+ * Hero scroll-out: embers cool, the copy lifts away, the gauge settles back.
+ * (The heat rim below the hero animates from its own section, after that section hydrates.)
  */
 export function HeroScroll() {
   useGSAP(() => {
@@ -34,19 +34,6 @@ export function HeroScroll() {
         .to(".hero-gauge", { yPercent: desktop ? 10 : 4, rotation: desktop ? -8 : -4, scale: 0.94 }, 0)
         .to(".hero-glow", { opacity: 0.35 }, 0);
 
-      const rim = document.querySelector(".heat-rim");
-      if (rim) {
-        gsap.fromTo(
-          rim,
-          { opacity: 0.25, scaleX: 0.55 },
-          {
-            opacity: 1,
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: { trigger: rim, start: "top bottom", end: "top 35%", scrub: true },
-          },
-        );
-      }
     });
   });
   return null;

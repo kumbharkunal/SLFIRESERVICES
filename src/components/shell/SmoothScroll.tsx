@@ -1,7 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 type ScrollTarget = string | number | HTMLElement;
@@ -30,17 +30,18 @@ export const NAV_OFFSET = -84;
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const [lenis, setLenis] = useState<Lenis | null>(null);
+  // Lenis lives in a ref, not state: the context value must never change while Suspense islands hydrate,
+  // or React abandons their server HTML and client-renders them.
+  const lenisRef = useRef<Lenis | null>(null);
   const reduced = useRef(false);
 
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let instance: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
 
     if (!reduced.current) {
       // Wheel is smoothed; touch keeps native momentum (syncTouch off). One RAF: Lenis runs on GSAP's ticker.
-      instance = new Lenis({
+      const instance = new Lenis({
         autoRaf: false,
         lerp: 0.115,
         smoothWheel: true,
@@ -49,13 +50,16 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         stopInertiaOnNavigate: true,
       });
       instance.on("scroll", ScrollTrigger.update);
-      tick = (time: number) => instance?.raf(time * 1000);
+      tick = (time: number) => instance.raf(time * 1000);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
-      setLenis(instance);
+      lenisRef.current = instance;
     }
 
-    // Layout settles after fonts and images; re-measure every trigger then.
+    // QA hook: ?debug exposes ScrollTrigger for inspection.
+    if (new URLSearchParams(window.location.search).has("debug")) (window as unknown as { __ST: unknown }).__ST = ScrollTrigger;
+
+    // Layout settles after fonts, streamed sections and images; re-measure every trigger then.
     const refresh = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(refresh).catch(() => {});
     window.addEventListener("load", refresh, { once: true });
@@ -63,39 +67,42 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("load", refresh);
       if (tick) gsap.ticker.remove(tick);
-      instance?.destroy();
-      setLenis(null);
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
-  const scrollTo = useCallback<ScrollApi["scrollTo"]>(
-    (target, opts = {}) => {
-      const offset = opts.offset ?? NAV_OFFSET;
-      const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
-      if (el === null) return;
-      if (lenis) {
-        lenis.scrollTo(el, { offset, duration: 1.15, easing: easeOutExpo, immediate: opts.immediate });
-        return;
-      }
-      const top = typeof el === "number" ? el : el.getBoundingClientRect().top + window.scrollY + offset;
-      window.scrollTo({ top, behavior: reduced.current || opts.immediate ? "auto" : "smooth" });
-    },
-    [lenis],
+  // Stable API (created once): every function reads Lenis from the ref at call time.
+  const api = useMemo<ScrollApi>(
+    () => ({
+      get lenis() {
+        return lenisRef.current;
+      },
+      scrollTo: (target, opts = {}) => {
+        const offset = opts.offset ?? NAV_OFFSET;
+        const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
+        if (el === null) return;
+        const lenis = lenisRef.current;
+        if (lenis) {
+          lenis.scrollTo(el, { offset, duration: 1.15, easing: easeOutExpo, immediate: opts.immediate });
+          return;
+        }
+        const top = typeof el === "number" ? el : el.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({ top, behavior: reduced.current || opts.immediate ? "auto" : "smooth" });
+      },
+      lock: () => {
+        lenisRef.current?.stop();
+        // Lenis' own `lenis-stopped` class clips overflow; this covers reduced motion (no Lenis) and iOS.
+        document.documentElement.style.overflow = "hidden";
+        document.documentElement.style.overscrollBehavior = "none";
+      },
+      unlock: () => {
+        document.documentElement.style.overflow = "";
+        document.documentElement.style.overscrollBehavior = "";
+        lenisRef.current?.start();
+      },
+    }),
+    [],
   );
-
-  const lock = useCallback(() => {
-    if (lenis) lenis.stop();
-    // Lenis' own `lenis-stopped` class clips overflow; this covers reduced motion (no Lenis) and iOS.
-    document.documentElement.style.overflow = "hidden";
-    document.documentElement.style.overscrollBehavior = "none";
-  }, [lenis]);
-
-  const unlock = useCallback(() => {
-    document.documentElement.style.overflow = "";
-    document.documentElement.style.overscrollBehavior = "";
-    if (lenis) lenis.start();
-  }, [lenis]);
-
-  const api = useMemo(() => ({ lenis, scrollTo, lock, unlock }), [lenis, scrollTo, lock, unlock]);
   return <ScrollContext.Provider value={api}>{children}</ScrollContext.Provider>;
 }

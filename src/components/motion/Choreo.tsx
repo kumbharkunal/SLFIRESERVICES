@@ -7,7 +7,7 @@ import { mq } from "@/lib/motion";
 
 /**
  * Section choreography driven by data attributes, so server-rendered markup can opt into motion:
- *   data-reveal="rise | clip | shutter | rule | rule-v | flip | draw | swing | tick | lip"
+ *   data-reveal="rise | clip | shutter | rule | rule-v | flip | draw | swing | tick | lip | rim"
  *   data-delay="0.2"    (seconds)
  * Elements of the same type entering together are staggered. Every type has a mobile-tuned variant
  * (shorter distances) and a reduced-motion variant (plain fade, or the end state for `tick`).
@@ -99,6 +99,15 @@ export function Choreo({ children, className }: { children: ReactNode; className
             delay: delay(el),
             scrollTrigger: { trigger: el, start: "top 82%", once: true },
           });
+        });
+
+        // Rim: the light source between heat and safe brightens as it crosses the screen (scrubbed).
+        all("rim").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { opacity: 0.25, scaleX: 0.55 },
+            { opacity: 1, scaleX: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 35%", scrub: true } },
+          );
         });
 
         // Tick: CSS handles the motion (e.g. mini gauge needles) once the class lands.

@@ -1,0 +1,10 @@
+import { chromium } from "@playwright/test";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+await p.goto(process.env.BASE_URL ?? "http://localhost:3200", { waitUntil: "domcontentloaded" });
+await p.evaluate(() => { window.__refs = ["systems", "equipment", "fire-classes", "process", "sectors", "faq", "contact"].map((id) => document.getElementById(id)); });
+await p.waitForLoadState("networkidle");
+await p.waitForTimeout(2500);
+const r = await p.evaluate(() => window.__refs.map((el) => (el ? `${el.id}:${el.isConnected ? "kept" : "REPLACED"}` : "missing")));
+console.log(r.join("  "));
+await b.close();

@@ -46,56 +46,62 @@ export function Nav() {
 
   /* ── Scroll-linked state: theme under the pill, active section, compact, hide-on-fast-scroll, gauge ── */
   useEffect(() => {
-    const triggers: ScrollTrigger[] = [];
-    document.querySelectorAll<HTMLElement>("[data-nav-theme]").forEach((el) => {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top top+=38",
-          end: "bottom top+=38",
-          onToggle: (self) => self.isActive && setTheme((el.dataset.navTheme as Theme) ?? "light"),
-        }),
-      );
-    });
-    nav.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 45%",
-          end: "bottom 45%",
-          onToggle: (self) => setActive((cur) => (self.isActive ? id : cur === id ? null : cur)),
-        }),
-      );
-    });
+    // Theme and active link come from hit-testing what is under the pill / at 45% of the viewport, so they
+    // stay right even if streamed sections are re-rendered (no element references to go stale).
+    const navIds = nav.map((n) => `#${n.id}`).join(",");
+    const outsideHeader = (el: Element) => !el.closest("header");
+    const probe = () => {
+      const x = window.innerWidth / 2;
+      const under = document
+        .elementsFromPoint(x, 38)
+        .find((el) => outsideHeader(el) && el.closest("[data-nav-theme]"))
+        ?.closest<HTMLElement>("[data-nav-theme]");
+      if (under) setTheme((under.dataset.navTheme as Theme) ?? "light");
+      const mid = document.elementsFromPoint(x, window.innerHeight * 0.45).find(outsideHeader);
+      setActive(mid?.closest<HTMLElement>(navIds)?.id ?? null);
+    };
+    let last = 0;
+    let trailing: ReturnType<typeof setTimeout> | undefined;
+    const probeSoon = () => {
+      const now = performance.now();
+      clearTimeout(trailing);
+      if (now - last > 90) {
+        last = now;
+        probe();
+      }
+      trailing = setTimeout(probe, 120);
+    };
 
     const needles = [desktopNeedle.current, mobileNeedle.current].filter(Boolean) as SVGGElement[];
     gsap.set(needles, { svgOrigin: "12 17.2", rotation: 0 });
     const turn = needles.map((n) => gsap.quickTo(n, "rotation", { duration: 0.45, ease: "power3.out" }));
     let idle: ReturnType<typeof setTimeout> | undefined;
 
-    triggers.push(
-      ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const y = self.scroll();
-          const v = self.getVelocity();
-          setCompact(y > 80);
-          if (self.direction === 1 && v > 1100 && y > 520) setHidden(true);
-          else if (self.direction === -1 && v < -120) setHidden(false);
-          if (y < 120) setHidden(false);
-          const angle = gsap.utils.clamp(-72, 72, v / 42);
-          turn.forEach((t) => t(angle));
-          clearTimeout(idle);
-          idle = setTimeout(() => turn.forEach((t) => t(0)), 140);
-        },
-      }),
-    );
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        const y = self.scroll();
+        const v = self.getVelocity();
+        setCompact(y > 80);
+        if (self.direction === 1 && v > 1100 && y > 520) setHidden(true);
+        else if (self.direction === -1 && v < -120) setHidden(false);
+        if (y < 120) setHidden(false);
+        const angle = gsap.utils.clamp(-72, 72, v / 42);
+        turn.forEach((t) => t(angle));
+        clearTimeout(idle);
+        idle = setTimeout(() => turn.forEach((t) => t(0)), 140);
+        probeSoon();
+      },
+    });
+    ScrollTrigger.addEventListener("refresh", probeSoon);
+    const raf = requestAnimationFrame(probe);
     return () => {
+      cancelAnimationFrame(raf);
       clearTimeout(idle);
-      triggers.forEach((t) => t.kill());
+      clearTimeout(trailing);
+      ScrollTrigger.removeEventListener("refresh", probeSoon);
+      st.kill();
     };
   }, []);
 

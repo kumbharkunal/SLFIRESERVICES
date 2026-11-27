@@ -5,7 +5,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { SignTile } from "@/components/brand/Brand";
 import type { PictogramName } from "@/components/brand/Pictogram";
 import { SplitReveal } from "@/components/motion/SplitReveal";
-import { SlotImage } from "@/components/ui/SlotImage";
+import { SlotImage, slotInfo } from "@/components/ui/SlotImage";
 import { engineering, systems, whatsappUrl, type SystemId } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -37,7 +37,7 @@ function Schematic({ id }: { id: SystemId }) {
         <circle {...s} cx="176" cy="128" r="11" />
         <path {...s} d="M160 138h44M187 128h22v-24" />
         <path {...s} strokeDasharray="3 4" d="M8 14h232" />
-        <text x="10" y="10" className="fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">RISER · LANDING VALVES · HOSE BOX · PUMP</text>
+        <text x="10" y="10" className="schematic-label fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">RISER · LANDING VALVES · HOSE BOX · PUMP</text>
       </svg>
     );
   if (id === "alarm")
@@ -61,7 +61,7 @@ function Schematic({ id }: { id: SystemId }) {
         {[[150, 124], [118, 124]].map(([x, y]) => (
           <path key={x} {...s} d={`M${x - 8} ${y + 1}a8 8 0 0 1 16 0`} />
         ))}
-        <text x="14" y="140" className="fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">PANEL · DETECTORS · CALL POINTS · SOUNDERS</text>
+        <text x="14" y="140" className="schematic-label fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">PANEL · DETECTORS · CALL POINTS · SOUNDERS</text>
       </svg>
     );
   return (
@@ -80,7 +80,7 @@ function Schematic({ id }: { id: SystemId }) {
       <path {...s} d="M196 90l5-5" />
       <path {...s} d="M30 62V40M24 40h12" />
       <path {...s} strokeDasharray="3 4" d="M10 136h220" />
-      <text x="12" y="146" className="fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">PUMP SET · HEADER · VALVES · GAUGE</text>
+      <text x="12" y="146" className="schematic-label fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">PUMP SET · HEADER · VALVES · GAUGE</text>
     </svg>
   );
 }
@@ -222,12 +222,25 @@ export function Systems() {
             onTouchEnd={onTouchEnd}
           >
             <div className="plate relative overflow-hidden rounded-card bg-soot-950">
-              <SlotImage slot={sys.image as "systems-hydrant"} sizes="(min-width: 1024px) 62vw, 100vw" className="aspect-[3/2]" />
-              <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-[10px] border border-white/10 bg-soot-950/72 p-3 text-amber backdrop-blur-md sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[min(56%,360px)] sm:p-4">
-                <div className="dot-grid-dark aspect-[240/150] w-full">
-                  <Schematic id={active} />
+              {slotInfo(sys.image as "systems-hydrant").placeholder ? (
+                // No photo yet: the system's schematic becomes the plate (swaps to the photo once one is added).
+                <div className="dot-grid-dark relative grid aspect-[3/2] place-items-center p-[6%] text-amber">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 70% at 50% 100%, rgb(248 153 8 / 0.14), transparent 70%)" }} />
+                  <div className="relative aspect-[240/150] w-full max-w-[720px] [&_.schematic-label]:hidden">
+                    <Schematic id={active} />
+                  </div>
+                  <span className="label-mono absolute top-4 left-5 text-white/55">{code[active]} · schematic</span>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <SlotImage slot={sys.image as "systems-hydrant"} sizes="(min-width: 1024px) 62vw, 100vw" className="aspect-[3/2]" />
+                  <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-[10px] border border-white/10 bg-soot-950/72 p-3 text-amber backdrop-blur-md sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[min(56%,360px)] sm:p-4">
+                    <div className="dot-grid-dark aspect-[240/150] w-full">
+                      <Schematic id={active} />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="mt-8 grid gap-6 md:grid-cols-12 md:gap-8">
