@@ -1,0 +1,11 @@
+# Never upload local secrets or bulky local-only folders with CLI deployments.
+.env*
+.vercel
+node_modules
+.next
+references
+qa/reports
+qa/screenshots
+test-results
+playwright-report
+.impeccable
