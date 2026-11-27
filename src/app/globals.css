@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+/* Metric-matched fallbacks (measured with fontkit against the actual woff2 files), so text keeps its layout
+   while the web fonts load — next/font has no override data for these families. */
+@font-face {
+  font-family: "Atkinson Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 97.35%;
+  ascent-override: 101.08%;
+  descent-override: 32.46%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Big Shoulders Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"), local("Roboto");
+  size-adjust: 103.03%;
+  ascent-override: 95.65%;
+  descent-override: 20.82%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Martian Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Consolas"), local("Roboto Mono");
+  size-adjust: 125%;
+  ascent-override: 80%;
+  descent-override: 16%;
+  line-gap-override: 0%;
+}
+
 /* ───────────── Design tokens (see DESIGN.md) ───────────── */
 @theme {
   --color-*: initial;
@@ -17,9 +44,9 @@
   --color-orange: #f48a09;
   --color-amber: #f89908;
 
-  --font-display: var(--font-big-shoulders), "Arial Narrow", system-ui, sans-serif;
-  --font-sans: var(--font-atkinson), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-martian), ui-monospace, "Cascadia Mono", monospace;
+  --font-display: var(--font-big-shoulders), "Big Shoulders Fallback", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), "Atkinson Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-martian), "Martian Fallback", ui-monospace, monospace;
 
   --text-display-xl: clamp(3.5rem, 2.4rem + 6.8vw, 11.5rem);
   --text-display-xl--line-height: 0.86;
@@ -294,6 +321,8 @@ html.js:not(.intro-seen) .gauge-readout-ready {
 .hot-line {
   position: relative;
   display: block;
+  /* Each headline line is one line: a font swap can never re-wrap it (no layout shift). */
+  white-space: nowrap;
 }
 .hot-line > .hot {
   position: absolute;

@@ -11,12 +11,14 @@ const display = Big_Shoulders({
   variable: "--font-big-shoulders",
   axes: ["opsz"],
   display: "block",
+  adjustFontFallback: false, // custom metric-matched fallback in globals.css
 });
 
 const body = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
   variable: "--font-atkinson",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 const mono = Martian_Mono({
@@ -25,6 +27,7 @@ const mono = Martian_Mono({
   axes: ["wdth"],
   display: "swap",
   preload: false,
+  adjustFontFallback: false,
 });
 
 const title = `${business.name} · Hydrant, fire alarm and extinguisher systems in Bengaluru`;
