@@ -8,7 +8,10 @@ type ScrollTarget = string | number | HTMLElement;
 
 type ScrollApi = {
   lenis: Lenis | null;
-  /** Scroll to a section, accounting for the floating nav. */
+  /**
+   * Scroll to a section. The space kept clear of the floating nav is the target's CSS `scroll-margin-top`
+   * (globals.css → section[id]); Lenis honours it, as do native jumps. `offset` adds to it.
+   */
   scrollTo: (target: ScrollTarget, opts?: { offset?: number; immediate?: boolean }) => void;
   /** Freeze page scroll (menu open). Restores with no jump. */
   lock: () => void;
@@ -24,10 +27,19 @@ const ScrollContext = createContext<ScrollApi>({
 
 export const useScroll = () => useContext(ScrollContext);
 
-/** Space kept above a section when we scroll to it (floating nav + breathing room). */
-export const NAV_OFFSET = -84;
-
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+type IdleWindow = Window & {
+  requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+  cancelIdleCallback?: (id: number) => void;
+};
+
+/** Render every section still deferred (see shell/Defer.tsx). Returns true if anything changed. */
+function renderDeferred() {
+  const left = document.querySelectorAll(".cv-defer");
+  left.forEach((el) => el.classList.remove("cv-defer"));
+  return left.length > 0;
+}
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   // Lenis lives in a ref, not state: the context value must never change while Suspense islands hydrate,
@@ -68,8 +80,34 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       })
       .catch(() => {});
 
+    // Deferred sections render one per idle period once the page has loaded (each is a small layout, never a
+    // long task); when the last one is in, every trigger is re-measured against the real heights.
+    const w = window as IdleWindow;
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const step = () => {
+      if (!live) return;
+      const next = document.querySelector(".cv-defer");
+      if (!next) {
+        ScrollTrigger.refresh();
+        return;
+      }
+      next.classList.remove("cv-defer");
+      schedule();
+    };
+    const schedule = () => {
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(step, { timeout: 800 });
+      else timer = setTimeout(step, 60);
+    };
+    const startRendering = () => (timer = setTimeout(schedule, 400));
+    if (document.readyState === "complete") startRendering();
+    else window.addEventListener("load", startRendering, { once: true });
+
     return () => {
       live = false;
+      window.removeEventListener("load", startRendering);
+      clearTimeout(timer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
       if (tick) gsap.ticker.remove(tick);
       lenisRef.current?.destroy();
       lenisRef.current = null;
@@ -83,7 +121,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         return lenisRef.current;
       },
       scrollTo: (target, opts = {}) => {
-        const offset = opts.offset ?? NAV_OFFSET;
+        // A long scroll must not be measured against placeholder heights: render everything first.
+        if (renderDeferred()) ScrollTrigger.refresh();
+        const offset = opts.offset ?? 0;
         const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
         if (el === null) return;
         const lenis = lenisRef.current;
@@ -91,7 +131,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
           lenis.scrollTo(el, { offset, duration: 1.15, easing: easeOutExpo, immediate: opts.immediate });
           return;
         }
-        const top = typeof el === "number" ? el : el.getBoundingClientRect().top + window.scrollY + offset;
+        const margin = typeof el === "number" ? 0 : Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+        const top = typeof el === "number" ? el : el.getBoundingClientRect().top + window.scrollY - margin + offset;
         window.scrollTo({ top, behavior: reduced.current || opts.immediate ? "auto" : "smooth" });
       },
       lock: () => {

@@ -59,6 +59,8 @@ function setupSplit(el: HTMLElement, SplitText: SplitTextType, start: string) {
   });
   mm.add("(prefers-reduced-motion: no-preference)", () => {
     let played = false;
+    let tween: gsap.core.Tween | undefined;
+    const before = el.offsetHeight;
     const split = SplitText.create(el, {
       type: "lines",
       mask: "lines",
@@ -66,15 +68,25 @@ function setupSplit(el: HTMLElement, SplitText: SplitTextType, start: string) {
       linesClass: "split-line",
       onSplit(self) {
         if (played) return;
-        return gsap.from(self.lines, {
+        tween = gsap.from(self.lines, {
           yPercent: 108,
           duration: 1.05,
           stagger: 0.075,
           ease: "slOut",
           scrollTrigger: { trigger: el, start, once: true, onEnter: () => (played = true) },
         });
+        return tween;
       },
     });
+    // Splitting must never re-wrap a heading: at a width where the text sits right on a line-break boundary,
+    // the split words can wrap one line more, which moves everything below (and every anchor target). Keep
+    // that heading as plain text instead.
+    if (Math.abs(el.offsetHeight - before) > 1) {
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
+      split.revert();
+      return;
+    }
     return () => split.revert();
   });
 }

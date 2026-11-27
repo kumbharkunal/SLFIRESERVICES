@@ -250,6 +250,23 @@
   }
 }
 
+/* ───────────── Deferred rendering (components/shell/Defer.tsx) ─────────────
+   Below-the-fold sections skip style, layout and paint until they near the viewport, so the load-time
+   re-layouts only touch the hero. SmoothScroll drops the class section by section once the page is idle. */
+.cv-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cis-m, 1200px);
+}
+/* Native jumps (footer links, deep links) land where the nav's smooth scroll does: clear of the pill. */
+section[id] {
+  scroll-margin-top: 84px;
+}
+@media (min-width: 1024px) {
+  .cv-defer {
+    contain-intrinsic-size: auto var(--cis-d, 1000px);
+  }
+}
+
 /* ───────────── Gauge (hero instrument) ─────────────
    The needle rests on READY in the markup. On a first visit (html.js without .intro-seen) a CSS keyframe
    sweeps it up from RECHARGE with one overshoot — no JavaScript, so it can't delay first paint.

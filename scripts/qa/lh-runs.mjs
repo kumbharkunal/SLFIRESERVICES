@@ -23,7 +23,7 @@ const findNode = (details) => {
 };
 
 for (let r = 1; r <= runs; r++) {
-  const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
+  const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless=new", "--no-sandbox", ...(process.env.LH_FLAGS ?? "").split(" ").filter(Boolean)] });
   const { lhr } = await lighthouse(url, { port: chrome.port, logLevel: "error", onlyCategories: ["performance"], formFactor: "mobile" });
   await chrome.kill();
   const a = lhr.audits;
@@ -37,4 +37,13 @@ for (let r = 1; r <= runs; r++) {
   console.log(`   long tasks: ${tasks.map((t) => `${Math.round(t.startTime)}+${Math.round(t.duration)} ${String(t.url).split("/").pop().slice(0, 24)}`).join(" | ")}`);
   const mt = (a["mainthread-work-breakdown"]?.details?.items ?? []).slice(0, 5);
   console.log(`   main thread: ${mt.map((i) => `${i.groupLabel} ${Math.round(i.duration)}`).join(", ")}`);
+  // Observed (unthrottled) order of events: did the stylesheet land after the scripts?
+  const m = a.metrics?.details?.items?.[0] ?? {};
+  const reqs = a["network-requests"]?.details?.items ?? [];
+  const end = (pred) => reqs.filter(pred).map((q) => Math.round(q.networkEndTime));
+  const css = end((q) => q.resourceType === "Stylesheet");
+  const js = end((q) => q.resourceType === "Script");
+  console.log(
+    `   observed: FCP ${Math.round(m.observedFirstContentfulPaint)} LCP ${Math.round(m.observedLargestContentfulPaint)} | css end ${css.join("/")} | js end ${Math.min(...js)}–${Math.max(...js)} (${js.length})`,
+  );
 }
