@@ -51,7 +51,7 @@ export function Sectors() {
             <div
               ref={marker}
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 right-3 z-10 hidden items-center gap-2 rounded-full bg-red py-1 pr-3 pl-1.5 opacity-0 sm:right-5 lg:flex"
+              className="pointer-events-none absolute top-0 right-3 z-10 hidden items-center gap-2 rounded-full bg-red-700 py-1 pr-3 pl-1.5 opacity-0 sm:right-5 lg:flex"
             >
               <span className="size-2.5 rounded-full bg-white" />
               <span className="label-mono text-white">You are here</span>

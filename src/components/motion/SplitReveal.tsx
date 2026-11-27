@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, type ElementType, type ReactNode } from "react";
+import { useEffect, useRef, type ElementType, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { SplitText } from "@/lib/gsap-text";
+import { loadTextPlugins } from "@/lib/gsap-load";
 import { mq } from "@/lib/motion";
+
+type SplitTextType = typeof import("gsap/SplitText").SplitText;
 
 /**
  * Heading reveal: lines rise out of SplitText masks once, when the heading enters.
@@ -24,11 +26,27 @@ export function SplitReveal({
   start?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const { contextSafe } = useGSAP({ scope: ref });
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
+  // Split only when the heading is about a viewport away (SplitText measures layout — keep it off the load path).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const init = contextSafe((SplitText: SplitTextType) => setup(el, SplitText));
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        loadTextPlugins().then(({ SplitText }) => init(SplitText));
+      },
+      { rootMargin: "100% 0px 100% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [contextSafe]);
+
+  function setup(el: HTMLElement, SplitText: SplitTextType) {
+    {
       const mm = gsap.matchMedia();
       mm.add(mq.reduce, () => {
         gsap.from(el, { opacity: 0, duration: 0.4, ease: "none", scrollTrigger: { trigger: el, start, once: true } });
@@ -53,9 +71,8 @@ export function SplitReveal({
         });
         return () => split.revert();
       });
-    },
-    { scope: ref },
-  );
+    }
+  }
 
   return (
     <Tag ref={ref} id={id} className={className}>

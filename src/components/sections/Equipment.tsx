@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { EquipmentDrawing, EXT_CAPS, extBand, extBody, extHeadY, extHose } from "@/components/brand/Drawings";
 import { Pictogram } from "@/components/brand/Pictogram";
 import { SplitReveal } from "@/components/motion/SplitReveal";
@@ -9,7 +9,8 @@ import { pass } from "@/content/fire-classes";
 import { equipment, quoteMessage, whatsappUrl, type EquipmentItem } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { DrawSVGPlugin, MorphSVGPlugin } from "@/lib/gsap-svg";
+import { loadSvgPlugins, useLoaded } from "@/lib/gsap-load";
+import { useNear } from "@/lib/use-near";
 
 const groups = ["Extinguishers", "Alarm panels", "Hydrant & pump"] as const;
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,17 +21,29 @@ function useCap(item: EquipmentItem) {
 }
 
 /** An extinguisher-style label: capacity, agent, classes, specs, P.A.S.S., quote. */
-function LabelCard({ item, compact = false, animateKey }: { item: EquipmentItem; compact?: boolean; animateKey?: string }) {
+function LabelCard({
+  item,
+  compact = false,
+  animateKey,
+  deferToScroll = false,
+}: {
+  item: EquipmentItem;
+  compact?: boolean;
+  animateKey?: string;
+  deferToScroll?: boolean;
+}) {
   const [cap, setCap] = useCap(item);
   const card = useRef<HTMLDivElement>(null);
+  const nearIO = useNear(card);
+  // Swapped-in cards animate at once; only the first card waits for the section.
+  const near = useLoaded(!deferToScroll || nearIO, loadSvgPlugins);
   const prevCap = useRef(cap);
 
   // Morph the cylinder between capacities.
   useLayoutEffect(() => {
     const from = prevCap.current;
     prevCap.current = cap;
-    if (!card.current || item.drawing !== "extinguisher" || !from || !cap || from === cap || reduced()) return;
-    void MorphSVGPlugin;
+    if (!card.current || !near || item.drawing !== "extinguisher" || !from || !cap || from === cap || reduced()) return;
     const q = gsap.utils.selector(card.current);
     const d = { duration: 0.7, ease: "slInOut" };
     gsap.from(q(".ext-body, .ext-body-line"), { morphSVG: extBody(from), ...d });
@@ -38,20 +51,20 @@ function LabelCard({ item, compact = false, animateKey }: { item: EquipmentItem;
     gsap.from(q(".ext-hose"), { morphSVG: extHose(from), ...d });
     gsap.fromTo(q(".ext-head"), { attr: { transform: `translate(0 ${extHeadY(from)})` } }, { attr: { transform: `translate(0 ${extHeadY(cap)})` }, ...d });
     gsap.from(q(".cap-figure"), { yPercent: 40, opacity: 0, duration: 0.45, ease: "slOut" });
-  }, [cap, item.drawing]);
+  }, [cap, item.drawing, near]);
 
   // New item on the desktop card: drawing draws on, fills fade in, copy rises.
   useGSAP(
     () => {
-      if (!animateKey || !card.current || reduced()) return;
-      void DrawSVGPlugin;
+      if (!animateKey || !card.current || !near || reduced()) return;
       const q = gsap.utils.selector(card.current);
-      const tl = gsap.timeline();
+      // The first card waits for the section to scroll in; later swaps play at once.
+      const tl = gsap.timeline(deferToScroll ? { scrollTrigger: { trigger: card.current, start: "top 82%", once: true } } : {});
       tl.from(q("[data-draw]"), { drawSVG: 0, duration: 1, stagger: 0.02, ease: "slInOut" })
         .from(q("[data-fill]"), { opacity: 0, duration: 0.6, ease: "none" }, 0.35)
         .from(q(".card-rise"), { y: 14, opacity: 0, duration: 0.6, stagger: 0.05, ease: "slOut" }, 0.05);
     },
-    { dependencies: [animateKey], scope: card, revertOnUpdate: true },
+    { dependencies: [animateKey, near], scope: card, revertOnUpdate: true },
   );
 
   return (
@@ -63,9 +76,9 @@ function LabelCard({ item, compact = false, animateKey }: { item: EquipmentItem;
       )}
     >
       {/* label header strip */}
-      <div className="powder-coat flex items-center justify-between bg-red px-4 py-2.5 text-white">
+      <div className="powder-coat flex items-center justify-between bg-red px-4 py-2.5 text-soot-950">
         <span className="label-mono">SL Fire Service · {item.group}</span>
-        <span className="label-mono opacity-80">Supply · install</span>
+        <span className="label-mono hidden sm:inline">Supply · install</span>
       </div>
 
       <div className={cn("grid gap-5 p-5", compact ? "" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-7 sm:p-7")}>
@@ -164,6 +177,11 @@ function LabelCard({ item, compact = false, animateKey }: { item: EquipmentItem;
 export function Equipment() {
   const [id, setId] = useState(equipment[0].id);
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const firstCard = useRef(true);
+  useEffect(() => {
+    firstCard.current = false;
+  }, []);
   const item = equipment.find((e) => e.id === id)!;
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -192,70 +210,124 @@ export function Equipment() {
           </p>
         </div>
 
-        {/* Desktop: sticky index + one label card that swaps */}
-        <div className="mt-16 hidden grid-cols-12 gap-x-6 lg:grid">
-          <div className="col-span-5" role="tablist" aria-label="Equipment" aria-orientation="vertical">
-            {groups.map((g) => (
+        {/* One label card for every breakpoint. Desktop: grouped index (one tablist per group).
+            Mobile & tablet: a chip row above the card, and swipe on the card. */}
+        <div className="mt-10 grid grid-cols-12 gap-x-6 gap-y-6 lg:mt-16">
+          <div className="col-span-12 hidden lg:col-span-5 lg:block">
+            {groups.map((g, gi) => (
               <div key={g} className="mb-8 last:mb-0">
-                <p className="label-mono mb-2 text-stone">{g}</p>
-                <ul className="border-t border-soot-950/12">
+                <p id={`equip-group-${gi}`} className="label-mono mb-2 text-stone">
+                  {g}
+                </p>
+                <div role="tablist" aria-labelledby={`equip-group-${gi}`} aria-orientation="vertical" className="border-t border-soot-950/12">
                   {equipment
                     .filter((e) => e.group === g)
                     .map((e) => {
                       const on = e.id === id;
                       return (
-                        <li key={e.id} className="border-b border-soot-950/12">
-                          <button
-                            ref={(n) => {
-                              tabs.current[e.id] = n;
-                            }}
-                            role="tab"
-                            aria-selected={on}
-                            aria-controls="equipment-card"
-                            tabIndex={on ? 0 : -1}
-                            onClick={() => setId(e.id)}
-                            onKeyDown={onKey}
-                            className="group flex w-full items-center gap-4 py-4 text-left"
+                        <button
+                          key={e.id}
+                          ref={(n) => {
+                            tabs.current[e.id] = n;
+                          }}
+                          role="tab"
+                          id={`equip-tab-${e.id}`}
+                          aria-selected={on}
+                          aria-controls="equipment-card"
+                          tabIndex={on ? 0 : -1}
+                          onClick={() => setId(e.id)}
+                          onKeyDown={onKey}
+                          className="group flex w-full items-center gap-4 border-b border-soot-950/12 py-4 text-left"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "h-[2px] w-6 origin-left bg-red transition-transform duration-500 ease-out-expo",
+                              on ? "scale-x-100" : "scale-x-0 group-hover:scale-x-50",
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              "font-display text-[clamp(1.4rem,1.1rem+0.8vw,2rem)] leading-none font-extrabold uppercase transition-colors duration-200",
+                              on ? "text-soot-950" : "text-stone group-hover:text-soot-900",
+                            )}
                           >
-                            <span
-                              aria-hidden="true"
-                              className={cn(
-                                "h-[2px] w-6 origin-left bg-red transition-transform duration-500 ease-out-expo",
-                                on ? "scale-x-100" : "scale-x-0 group-hover:scale-x-50",
-                              )}
-                            />
-                            <span
-                              className={cn(
-                                "font-display text-[clamp(1.4rem,1.1rem+0.8vw,2rem)] leading-none font-extrabold uppercase transition-colors duration-200",
-                                on ? "text-soot-950" : "text-soot-950/45 group-hover:text-soot-950/80",
-                              )}
-                            >
-                              {e.name}
-                            </span>
-                            <span className="label-mono ml-auto hidden text-stone xl:inline">{e.agent.split(" · ")[0]}</span>
-                          </button>
-                        </li>
+                            {e.name}
+                          </span>
+                          <span className="label-mono ml-auto hidden text-stone xl:inline">{e.agent.split(" · ")[0]}</span>
+                        </button>
                       );
                     })}
-                </ul>
+                </div>
               </div>
             ))}
           </div>
-          <div className="col-span-7">
-            <div id="equipment-card" role="tabpanel" aria-label={item.name} className="sticky top-28">
-              <LabelCard key={item.id} item={item} animateKey={item.id} />
+
+          <div className="col-span-12 lg:hidden">
+            <div
+              role="tablist"
+              aria-label="Equipment"
+              className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
+            >
+              {equipment.map((e) => {
+                const on = e.id === id;
+                return (
+                  <button
+                    key={e.id}
+                    role="tab"
+                    aria-selected={on}
+                    aria-controls="equipment-card"
+                    tabIndex={on ? 0 : -1}
+                    onClick={(ev) => {
+                      setId(e.id);
+                      ev.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+                    }}
+                    onKeyDown={(ev) => {
+                      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+                      ev.preventDefault();
+                      const ids = equipment.map((x) => x.id);
+                      const i = ids.indexOf(id);
+                      const next = ids[(i + (ev.key === "ArrowRight" ? 1 : -1) + ids.length) % ids.length];
+                      setId(next);
+                      (ev.currentTarget.parentElement?.querySelector(`[aria-controls][data-id="${next}"]`) as HTMLElement | null)?.focus();
+                    }}
+                    data-id={e.id}
+                    className={cn(
+                      "h-11 shrink-0 rounded-full border px-4 text-[15px] font-semibold whitespace-nowrap transition-colors duration-200",
+                      on ? "border-soot-950 bg-soot-950 text-white" : "border-soot-950/18 text-soot-900",
+                    )}
+                  >
+                    {e.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
 
-        {/* Mobile & tablet: snap cards */}
-        <div className="-mx-5 mt-10 lg:hidden sm:-mx-8">
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-8 [&::-webkit-scrollbar]:hidden" aria-label="Equipment cards">
-            {equipment.map((e) => (
-              <LabelCard key={e.id} item={e} compact />
-            ))}
+          <div className="col-span-12 lg:col-span-7">
+            <div
+              id="equipment-card"
+              role="tabpanel"
+              aria-label={item.name}
+              className="lg:sticky lg:top-28"
+              onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+              onTouchEnd={(e) => {
+                if (!touch.current) return;
+                const dx = e.changedTouches[0].clientX - touch.current.x;
+                const dy = e.changedTouches[0].clientY - touch.current.y;
+                touch.current = null;
+                if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+                const ids = equipment.map((x) => x.id);
+                const i = ids.indexOf(id);
+                setId(ids[(i + (dx < 0 ? 1 : -1) + ids.length) % ids.length]);
+              }}
+            >
+              <LabelCard key={item.id} item={item} animateKey={item.id} deferToScroll={firstCard.current} />
+              <p className="label-mono mt-3 text-stone lg:hidden">
+                {equipment.findIndex((x) => x.id === id) + 1} / {equipment.length} · swipe the card for the next item
+              </p>
+            </div>
           </div>
-          <p className="label-mono mt-3 px-5 text-stone sm:px-8">Swipe for more · {equipment.length} items</p>
         </div>
 
         <p className="mt-10 max-w-[44rem] text-small text-stone">

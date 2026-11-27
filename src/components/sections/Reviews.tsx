@@ -24,14 +24,14 @@ export function Reviews() {
               reviews.map((r) => (
                 <figure key={r.name} className="col-span-12 lg:col-span-6">
                   <div data-reveal="swing" className="relative mx-auto max-w-[560px] lg:mx-0">
-                    <svg viewBox="0 0 120 60" className="mx-auto -mb-1 block w-24 text-white/45" aria-hidden="true">
+                    <svg viewBox="0 0 120 60" className="mx-auto -mb-1 block w-24 text-white/55" aria-hidden="true">
                       <path d="M60 2C55 22 66 36 60 58" fill="none" stroke="currentColor" strokeWidth="1.6" />
                     </svg>
                     <div className="relative rounded-[18px] bg-paper p-6 pt-10 text-soot-950 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8 sm:pt-12">
                       <span aria-hidden="true" className="absolute top-3.5 left-1/2 size-5 -translate-x-1/2 rounded-full border-[3px] border-soot-900/70 bg-soot-950" />
                       <div className="flex items-center justify-between border-b-2 border-soot-950 pb-2">
                         <span className="label-mono">{r.source}</span>
-                        <span className="flex gap-0.5 text-red-700" aria-label={`${r.rating} out of 5 stars`}>
+                        <span role="img" className="flex gap-0.5 text-red-700" aria-label={`${r.rating} out of 5 stars`}>
                           {Array.from({ length: r.rating }).map((_, i) => (
                             <Star key={i} weight="fill" className="size-4" aria-hidden />
                           ))}
@@ -67,7 +67,7 @@ export function Reviews() {
                     <a href={p.url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-4">
                       <span className="label-mono w-12 shrink-0 text-amber">{p.type}</span>
                       <span className="text-[16px] font-semibold transition-colors duration-200 group-hover:text-amber">{p.title}</span>
-                      <span className="label-mono ml-auto shrink-0 text-white/45">{p.when}</span>
+                      <span className="label-mono ml-auto shrink-0 text-white/55">{p.when}</span>
                       <ArrowUpRight weight="bold" className="size-4 shrink-0 text-white/60 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                     </a>
                   </li>

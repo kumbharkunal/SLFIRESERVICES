@@ -8,8 +8,9 @@ import { fireClasses } from "@/content/fire-classes";
 import { equipment, flags, type FireClassId } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { MorphSVGPlugin } from "@/lib/gsap-svg";
 import { useScroll } from "@/components/shell/SmoothScroll";
+import { useNear } from "@/lib/use-near";
+import { loadSvgPlugins, useLoaded } from "@/lib/gsap-load";
 
 const FLAME = "M12 2.6c2.6 3.2 5.3 5.2 5.3 9.3a5.3 5.3 0 0 1-10.6.2c0-2.2 1-3.8 2.2-4.9.4 1.5 1.4 2.6 2.5 2.7-.6-2.6-.1-5 .6-7.3z";
 const CHECK = "M5.2 12.6l4.4 4.4 9.2-9.2";
@@ -19,6 +20,7 @@ export function FireClassExplorer() {
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
   const hasRun = useRef(false);
+  const near = useLoaded(useNear(root), loadSvgPlugins);
   const { scrollTo } = useScroll();
   const fc = fireClasses.find((c) => c.id === active)!;
   const range = fc.range
@@ -29,8 +31,7 @@ export function FireClassExplorer() {
   useGSAP(
     () => {
       const el = root.current;
-      if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      void MorphSVGPlugin;
+      if (!el || !near || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const glyph = el.querySelector<SVGPathElement>(`[data-glyph="${active}"]`);
       const firstRun = !hasRun.current;
       hasRun.current = true;
@@ -43,7 +44,7 @@ export function FireClassExplorer() {
         tl.to(glyph, { morphSVG: { shape: CHECK }, duration: 0.5, ease: "slInOut" }, 0.4);
       }
     },
-    { dependencies: [active], scope: root, revertOnUpdate: true },
+    { dependencies: [active, near], scope: root, revertOnUpdate: true },
   );
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -108,7 +109,7 @@ export function FireClassExplorer() {
                   onKeyDown={onKey}
                   className={cn(
                     "relative flex w-[132px] shrink-0 snap-start flex-col justify-between gap-6 rounded-sign border p-3.5 text-left transition-[background-color,border-color] duration-300 lg:w-auto lg:p-4",
-                    on ? "powder-coat border-red bg-red" : "border-white/12 bg-soot-900/60 hover:border-white/30",
+                    on ? "powder-coat border-red-700 bg-red-700" : "border-white/12 bg-soot-900/60 hover:border-white/30",
                   )}
                 >
                   <span className="flex items-start justify-between">

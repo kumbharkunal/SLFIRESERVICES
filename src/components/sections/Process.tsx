@@ -4,8 +4,9 @@ import { useRef } from "react";
 import { SplitReveal } from "@/components/motion/SplitReveal";
 import { process as steps } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { DrawSVGPlugin } from "@/lib/gsap-svg";
 import { mq } from "@/lib/motion";
+import { useNear } from "@/lib/use-near";
+import { loadSvgPlugins, useLoaded } from "@/lib/gsap-load";
 
 const s = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -132,12 +133,12 @@ function Tag({ withSketches = true }: { withSketches?: boolean }) {
 
 export function Process() {
   const root = useRef<HTMLElement>(null);
+  const near = useLoaded(useNear(root, "150% 0px 150% 0px"), loadSvgPlugins);
 
   useGSAP(
     () => {
       const el = root.current;
-      if (!el) return;
-      void DrawSVGPlugin;
+      if (!el || !near) return;
       const mm = gsap.matchMedia();
       mm.add({ desktop: mq.desktop, mobile: mq.mobile }, (ctx) => {
         const { desktop } = ctx.conditions as { desktop: boolean };
@@ -153,13 +154,10 @@ export function Process() {
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
-            trigger: q(".pin")[0],
+            trigger: q(".process-pin")[0],
             start: "top top",
-            end: () => `+=${window.innerHeight * (desktop ? 2.6 : 2)}`,
-            pin: true,
+            end: "bottom bottom",
             scrub: desktop ? 0.6 : 0.3,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
           },
         });
         tl.to(q(".tag-wrap"), { rotation: desktop ? 2 : 1.2, duration: 4, ease: "sine.inOut" }, 0);
@@ -189,14 +187,15 @@ export function Process() {
         tl.to({}, { duration: 0.4 });
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [near] },
   );
 
   return (
     <section ref={root} id="process" data-nav-theme="light" aria-labelledby="process-title" className="relative bg-paper">
       {/* Pinned, scrubbed version */}
-      <div className="process-pin motion-reduce:hidden">
-        <div className="pin relative flex min-h-svh items-center overflow-hidden">
+      {/* The tall container gives the scroll distance; the inner frame is CSS-sticky (a pin with no JS layout work). */}
+      <div className="process-pin relative h-[300svh] motion-reduce:hidden lg:h-[360svh]">
+        <div className="pin sticky top-0 flex h-svh items-center overflow-hidden">
           <div className="mx-auto grid w-full max-w-[1440px] grid-cols-12 items-center gap-x-6 gap-y-6 px-5 pt-24 pb-10 sm:px-8 lg:px-10 lg:pt-28">
             <div className="col-span-12 lg:order-2 lg:col-span-6 lg:col-start-7">
               <div className="w-[min(78%,340px)] max-lg:mx-auto lg:w-full">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { DrawSVGPlugin } from "@/lib/gsap-svg";
+import { loadSvgPlugins } from "@/lib/gsap-load";
 import { mq } from "@/lib/motion";
 
 /**
@@ -14,12 +14,29 @@ import { mq } from "@/lib/motion";
  */
 export function Choreo({ children, className }: { children: ReactNode; className?: string }) {
   const scope = useRef<HTMLDivElement>(null);
+  const { contextSafe } = useGSAP({ scope });
 
-  useGSAP(
-    () => {
-      const root = scope.current;
-      if (!root) return;
-      void DrawSVGPlugin; // keep the plugin registered in this chunk
+  // Set up only when the section is about a viewport away, so the page's load-time work stays small.
+  useEffect(() => {
+    const root = scope.current;
+    if (!root) return;
+    const init = contextSafe(() => setup(root));
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        // DrawSVG loads on demand, only for sections that draw lines.
+        const needsSvg = !!root.querySelector('[data-reveal="draw"]');
+        (needsSvg ? loadSvgPlugins() : Promise.resolve()).then(() => init());
+      },
+      { rootMargin: "100% 0px 100% 0px" },
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, [contextSafe]);
+
+  function setup(root: HTMLElement) {
+    {
       const all = (type: string) => gsap.utils.toArray<HTMLElement>(`[data-reveal="${type}"]`, root);
       const delay = (el: Element) => Number((el as HTMLElement).dataset.delay ?? 0);
       const mm = gsap.matchMedia();
@@ -89,9 +106,8 @@ export function Choreo({ children, className }: { children: ReactNode; className
           ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => el.classList.add("is-in") });
         });
       });
-    },
-    { scope },
-  );
+    }
+  }
 
   return (
     <div ref={scope} className={className}>

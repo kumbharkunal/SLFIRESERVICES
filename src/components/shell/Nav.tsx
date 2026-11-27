@@ -123,7 +123,8 @@ export function Nav() {
       Array.from(root.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")).filter(
         (el) => !el.closest("[inert]") && el.offsetParent !== null,
       );
-    const first = focusables().find((el) => el !== menuButton.current);
+    // Land on the first menu link (not the logo or the close button).
+    const first = root.querySelector<HTMLElement>("#mobile-menu-panel a[href]") ?? focusables()[0];
     first?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {

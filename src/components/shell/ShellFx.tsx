@@ -88,6 +88,7 @@ export function WhatsAppFab() {
   }, []);
   const visible = pastHero && !nearEnd;
   return (
+    <aside aria-label="Quick contact">
     <a
       href={whatsappUrl()}
       target="_blank"
@@ -104,6 +105,7 @@ export function WhatsAppFab() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/social/whatsapp.svg" alt="" width={30} height={30} className="size-[30px]" />
     </a>
+    </aside>
   );
 }
 

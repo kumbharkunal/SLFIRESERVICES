@@ -11,7 +11,6 @@ function PlanSign() {
       href={address.mapsUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Open SL Fire Service in Google Maps"
       className="group relative block overflow-hidden rounded-card border border-white/12 bg-soot-900 p-5 text-white sm:p-6"
     >
       <div className="flex items-center justify-between">
@@ -35,7 +34,7 @@ function PlanSign() {
           <span className="absolute inset-0 animate-pulse-ring rounded-full bg-red" aria-hidden="true" />
           <span className="relative block size-4 rounded-full border-[3px] border-white bg-red" />
         </span>
-        <span className="absolute top-[52%] left-[46%] mt-4 ml-4 rounded-full bg-red px-2 py-1 label-mono text-[10px] text-white">You are here</span>
+        <span className="absolute top-[52%] left-[46%] mt-4 ml-4 rounded-full bg-red-700 px-2 py-1 label-mono text-[10px] text-white">You are here</span>
       </div>
       <p className="mt-4 text-[15px] text-white/80">{address.oneLine}</p>
     </a>
@@ -87,7 +86,7 @@ export function Contact() {
                 </span>
                 <span className="flex-1">
                   <span className="block font-display text-[clamp(1.6rem,1.2rem+1.4vw,2.6rem)] leading-none font-extrabold uppercase">WhatsApp us</span>
-                  <span className="mt-1.5 block text-[16px] text-white/90">Photos of your site help. We reply with a plan and a quote.</span>
+                  <span className="mt-1.5 block text-[16px] font-semibold text-soot-950">Photos of your site help. We reply with a plan and a quote.</span>
                 </span>
                 <ArrowUpRight weight="bold" className="size-6 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden />
               </a>
@@ -111,7 +110,7 @@ export function Contact() {
                   <Clock weight="bold" className="size-5 shrink-0 text-amber" aria-hidden />
                   <span className="label-mono w-14 shrink-0 text-white/55">Hours</span>
                   <span className="text-[17px] font-semibold">{hours.summary}</span>
-                  <span className="label-mono ml-auto hidden text-white/45 sm:inline">Sat–Sun closed</span>
+                  <span className="label-mono ml-auto hidden text-white/60 sm:inline">Sat–Sun closed</span>
                 </li>
               </ul>
             </div>

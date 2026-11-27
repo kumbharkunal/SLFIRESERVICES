@@ -9,8 +9,9 @@ import { SlotImage } from "@/components/ui/SlotImage";
 import { engineering, systems, whatsappUrl, type SystemId } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { DrawSVGPlugin } from "@/lib/gsap-svg";
 import { mq } from "@/lib/motion";
+import { useNear } from "@/lib/use-near";
+import { loadSvgPlugins, useLoaded } from "@/lib/gsap-load";
 
 const picto: Record<SystemId, PictogramName> = { hydrant: "hydrant", alarm: "alarm", pipeline: "pipeline" };
 const code: Record<SystemId, string> = { hydrant: "SYS · HYD", alarm: "SYS · ALM", pipeline: "SYS · PIP" };
@@ -91,14 +92,14 @@ export function Systems() {
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
   const prev = useRef<SystemId>("hydrant");
   const hasRun = useRef(false);
+  const near = useLoaded(useNear(root), loadSvgPlugins);
   const sys = systems.find((s) => s.id === active)!;
 
   // Panel change: photo plate wipes, schematic redraws, scope lines rise.
   useGSAP(
     () => {
       const el = panel.current;
-      if (!el) return;
-      void DrawSVGPlugin;
+      if (!el || !near) return;
       const order = systems.map((s) => s.id);
       const dir = order.indexOf(active) >= order.indexOf(prev.current) ? 1 : -1;
       prev.current = active;
@@ -120,7 +121,7 @@ export function Systems() {
         gsap.from(el, { opacity: 0.4, duration: 0.25, ease: "none" });
       });
     },
-    { dependencies: [active], scope: root, revertOnUpdate: true },
+    { dependencies: [active, near], scope: root, revertOnUpdate: true },
   );
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {

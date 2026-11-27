@@ -40,7 +40,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="Footer" className="col-span-5 sm:col-span-3 lg:col-span-2">
-          <p className="label-mono text-white/45">Site</p>
+          <p className="label-mono text-white/55">Site</p>
           <ul className="mt-3 space-y-2">
             {nav.map((n) => (
               <li key={n.id}>
@@ -52,7 +52,7 @@ export function Footer() {
           </ul>
         </nav>
         <div className="col-span-7 sm:col-span-3 lg:col-span-3">
-          <p className="label-mono text-white/45">Contact</p>
+          <p className="label-mono text-white/55">Contact</p>
           <ul className="mt-3 space-y-2 text-[15px]">
             {phones.map((p) => (
               <li key={p.id}>
@@ -69,7 +69,7 @@ export function Footer() {
           </ul>
         </div>
         <div className="col-span-12 lg:col-span-3">
-          <p className="label-mono text-white/45">Business</p>
+          <p className="label-mono text-white/55">Business</p>
           <dl className="mt-3 space-y-1.5 text-[15px] text-white/75">
             <div>
               <dt className="sr-only">GST number</dt>
