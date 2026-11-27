@@ -31,14 +31,16 @@ const mono = Martian_Mono({
   adjustFontFallback: false,
 });
 
-const title = `${business.name} · Hydrant, fire alarm and extinguisher systems in Bengaluru`;
+// Title ≤ 70 and description ≤ 160 characters, so search and link previews show them whole.
+const title = `${business.name} · Hydrants, fire alarms and extinguishers in Bengaluru`;
 const description =
-  "Hydrant systems, fire alarms and extinguishers for Bengaluru's factories, hospitals, offices and apartments. Supplied, installed and tested by SL Fire Service, Abbigere.";
+  "Hydrant systems, fire alarms and extinguishers for Bengaluru’s factories, hospitals, offices and apartments. Supplied, installed and tested by SL Fire Service.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://slfireservices.vercel.app"),
   title,
   description,
+  alternates: { canonical: "/" },
   applicationName: business.name,
   robots: flags.noindex ? { index: false, follow: false } : { index: true, follow: true },
   openGraph: {

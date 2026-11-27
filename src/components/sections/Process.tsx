@@ -122,7 +122,10 @@ function Tag({ withSketches = true }: { withSketches?: boolean }) {
               <span className="relative grid size-9 place-items-center rounded-full border-2 border-soot-950/70">
                 <span className="punch absolute inset-[3px] rounded-full bg-paper" data-i={i} />
               </span>
-              <span className="label-mono text-[9px] leading-tight tracking-[0.02em] sm:text-[10px] sm:tracking-[0.08em]">{st.tag}</span>
+              {/* Phones: Martian's condensed width, so the four stamps keep clear air between them */}
+              <span className="label-mono text-[10px] leading-tight tracking-[0.04em] [font-stretch:75%] sm:tracking-[0.08em] sm:[font-stretch:100%]">
+                {st.tag}
+              </span>
             </li>
           ))}
         </ol>

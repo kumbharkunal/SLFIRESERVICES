@@ -76,10 +76,10 @@ export const address = {
 
 /** Google Maps lists Mon–Fri 9–6, Sat–Sun closed; Justdial says 24 hrs. CONFLICT — TODO */
 export const hours = {
-  summary: "Mon–Fri, 9 am – 6 pm",
+  summary: "Mon to Fri, 9 am to 6 pm",
   detail: [
-    { days: "Monday – Friday", time: "9:00 am – 6:00 pm" },
-    { days: "Saturday – Sunday", time: "Closed" },
+    { days: "Monday to Friday", time: "9:00 am to 6:00 pm" },
+    { days: "Saturday and Sunday", time: "Closed" },
   ],
   note: "Hours from their Google listing",
 } as const;
@@ -400,7 +400,7 @@ export const sectors = [
   { id: "schools", name: "Schools & colleges", needs: "Alarm zones · ABC 4 kg · fire buckets" },
   { id: "hotels", name: "Hotels & commercial kitchens", needs: "Alarms · risers · ask us about Class F" },
   { id: "apartments", name: "Apartments", needs: "Wet risers · hose boxes · common-area detection" },
-  { id: "shops", name: "Shops & showrooms", needs: "ABC 2–4 kg · extinguisher balls · alarm panel" },
+  { id: "shops", name: "Shops & showrooms", needs: "ABC 2 and 4 kg · extinguisher balls · alarm panel" },
 ] as const;
 
 /* ───────────────────────────── Why ───────────────────────────── */

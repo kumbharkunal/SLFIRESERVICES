@@ -80,7 +80,7 @@ export function Footer() {
             <div>
               <dt className="sr-only">Listing</dt>
               <dd>
-                <a href={links.indiamart} target="_blank" rel="noopener noreferrer" className="group text-white/85 hover:text-white">
+                <a href={links.indiamart} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-8 items-center text-white/85 hover:text-white">
                   <span className="link-draw">IndiaMART listing</span>
                 </a>
               </dd>

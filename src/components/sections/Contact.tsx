@@ -110,7 +110,7 @@ export function Contact() {
                   <Clock weight="bold" className="size-5 shrink-0 text-amber" aria-hidden />
                   <span className="label-mono w-14 shrink-0 text-white/55">Hours</span>
                   <span className="text-[17px] font-semibold">{hours.summary}</span>
-                  <span className="label-mono ml-auto hidden text-white/60 sm:inline">Sat–Sun closed</span>
+                  <span className="label-mono ml-auto hidden text-white/60 sm:inline">Sat and Sun closed</span>
                 </li>
               </ul>
             </div>

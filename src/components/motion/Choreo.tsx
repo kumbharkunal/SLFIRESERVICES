@@ -47,15 +47,10 @@ function setupChoreo(root: HTMLElement) {
   const delay = (el: Element) => Number((el as HTMLElement).dataset.delay ?? 0);
   const mm = gsap.matchMedia();
 
+  // Reduced motion: everything is simply there. No content waits at opacity 0 for a scroll position;
+  // tick-style pieces (mini gauges) show their end state.
   mm.add(mq.reduce, () => {
-    const els = gsap.utils.toArray<HTMLElement>("[data-reveal]", root);
-    els.forEach((el) => {
-      if (el.dataset.reveal === "tick") {
-        el.classList.add("is-in");
-        return;
-      }
-      gsap.from(el, { opacity: 0, duration: 0.35, ease: "none", scrollTrigger: { trigger: el, start: "top 92%", once: true } });
-    });
+    gsap.utils.toArray<HTMLElement>('[data-reveal="tick"]', root).forEach((el) => el.classList.add("is-in"));
   });
 
   mm.add({ desktop: mq.desktop, mobile: mq.mobile }, (ctx) => {

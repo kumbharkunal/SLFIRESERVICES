@@ -81,7 +81,7 @@ export function Faq() {
               </ul>
             </LayoutGroup>
           </LazyMotion>
-          <p className="label-mono mt-6 text-stone">Sources: IS 2190, IS 15683, NBC 2016 Part 4, KSFES. In a fire, call 101 or 112 first.</p>
+          <p className="label-mono mt-6 text-stone">Sources: IS 2190, IS 15683, NBC 2016 Part 4, KSFES.</p>
         </div>
       </div>
     </section>

@@ -194,8 +194,16 @@ export function Systems() {
                         : "border-transparent hover:border-soot-950/10 hover:bg-white/60",
                     )}
                   >
-                    <SignTile name={picto[s.id]} size="md" className={cn("max-lg:size-9 transition-transform duration-300", on && "lg:scale-105")} />
-                    <span className="min-w-0">
+                    {/* hover: the sign tips like a hanging plate, the label steps in, the status dot swells */}
+                    <SignTile
+                      name={picto[s.id]}
+                      size="md"
+                      className={cn(
+                        "max-lg:size-9 transition-transform duration-500 ease-out-expo group-hover:-rotate-6",
+                        on && "lg:scale-105 lg:group-hover:scale-110",
+                      )}
+                    />
+                    <span className="min-w-0 transition-transform duration-500 ease-out-expo lg:group-hover:translate-x-1">
                       <span className="label-mono hidden text-stone lg:block">{code[s.id]}</span>
                       <span className="block font-display text-[clamp(1.05rem,0.95rem+0.6vw,1.75rem)] leading-none font-extrabold text-soot-950 uppercase lg:mt-1.5">
                         <span className="lg:hidden">{s.short}</span>
@@ -204,7 +212,10 @@ export function Systems() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className={cn("ml-auto hidden size-2.5 rounded-full transition-colors duration-300 lg:block", on ? "bg-red" : "bg-soot-950/15")}
+                      className={cn(
+                        "ml-auto hidden size-2.5 rounded-full transition-[background-color,scale] duration-300 group-hover:scale-150 lg:block",
+                        on ? "bg-red" : "bg-soot-950/15 group-hover:bg-red/60",
+                      )}
                     />
                   </button>
                 );

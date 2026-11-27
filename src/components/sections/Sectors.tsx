@@ -72,8 +72,12 @@ export function Sectors() {
                       }}
                       className="group grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-4 px-5 py-4 text-left sm:px-7 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.1fr)] lg:py-5"
                     >
-                      <Pictogram name={s.id as PictogramName} className="size-8 text-white/60 transition-colors duration-300 group-hover:text-amber lg:size-9" />
-                      <span className="font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.9rem)] leading-none font-extrabold uppercase transition-colors duration-300 group-hover:text-amber">
+                      {/* hover: the board letters step in and the pictogram tips, as the YOU ARE HERE marker slides over */}
+                      <Pictogram
+                        name={s.id as PictogramName}
+                        className="size-8 text-white/60 transition-[color,rotate] duration-500 ease-out-expo group-hover:-rotate-8 group-hover:text-amber lg:size-9"
+                      />
+                      <span className="font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.9rem)] leading-none font-extrabold uppercase transition-[color,translate] duration-500 ease-out-expo group-hover:translate-x-2 group-hover:text-amber">
                         {s.name}
                       </span>
                       <span className="label-mono hidden pr-40 text-ash lg:block">{s.needs}</span>

@@ -3,7 +3,6 @@
 import { useEffect, useRef, type ElementType, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { loadTextPlugins } from "@/lib/gsap-load";
-import { mq } from "@/lib/motion";
 
 type SplitTextType = typeof import("gsap/SplitText").SplitText;
 
@@ -53,10 +52,8 @@ export function SplitReveal({
 }
 
 function setupSplit(el: HTMLElement, SplitText: SplitTextType, start: string) {
+  // Reduced motion: the heading is simply there (no split, no fade waiting on a scroll position).
   const mm = gsap.matchMedia();
-  mm.add(mq.reduce, () => {
-    gsap.from(el, { opacity: 0, duration: 0.4, ease: "none", scrollTrigger: { trigger: el, start, once: true } });
-  });
   mm.add("(prefers-reduced-motion: no-preference)", () => {
     let played = false;
     let tween: gsap.core.Tween | undefined;

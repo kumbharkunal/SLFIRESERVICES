@@ -340,8 +340,8 @@ html.js:not(.intro-seen) .gauge-readout-ready {
 
 /* ───────────── Hero headline: heats, then cools (first visit) ─────────────
    The white H1 is the LCP and is painted immediately; an aria-hidden "hot" copy sweeps across each line once.
-   Visible lines are inline (split by <br>) so the whole H1 is a single LCP candidate; the copy sits on top
-   as block lines with the same line-height, so every line box lines up exactly. */
+   Visible lines are inline (split by <br>) so the whole H1 is a single LCP candidate; the copy is a sibling
+   overlay (outside the heading) with the same type and block lines, so every line box lines up exactly. */
 .hot-line {
   /* Each headline line is one line: a font swap can never re-wrap it (no layout shift). */
   white-space: nowrap;

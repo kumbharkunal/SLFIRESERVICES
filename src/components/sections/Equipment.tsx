@@ -109,9 +109,11 @@ function LabelCard({
                   role="radio"
                   aria-checked={c === cap}
                   onClick={() => setCap(c)}
+                  // hover: a "pressure" fill sweeps in from the left and the chip lifts; the selected chip lifts too
                   className={cn(
-                    "h-11 min-w-12 rounded-full border px-3 font-mono text-[13px] font-semibold transition-colors duration-200 nums",
-                    c === cap ? "border-soot-950 bg-soot-950 text-white" : "border-soot-950/18 text-soot-900 hover:border-soot-950/50",
+                    "relative isolate h-11 min-w-12 overflow-hidden rounded-full border px-3 font-mono text-[13px] font-semibold transition-[color,background-color,border-color,translate] duration-300 ease-out-expo nums hover:-translate-y-0.5 active:translate-y-0",
+                    "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-amber/25 before:transition-transform before:duration-500 before:ease-out-expo",
+                    c === cap ? "border-soot-950 bg-soot-950 text-white" : "border-soot-950/18 text-soot-900 hover:border-soot-950/50 hover:before:scale-x-100",
                   )}
                 >
                   {c}
@@ -245,12 +247,12 @@ export function Equipment() {
                             aria-hidden="true"
                             className={cn(
                               "h-[2px] w-6 origin-left bg-red transition-transform duration-500 ease-out-expo",
-                              on ? "scale-x-100" : "scale-x-0 group-hover:scale-x-50",
+                              on ? "scale-x-100 group-hover:scale-x-125" : "scale-x-0 group-hover:scale-x-75",
                             )}
                           />
                           <span
                             className={cn(
-                              "font-display text-[clamp(1.4rem,1.1rem+0.8vw,2rem)] leading-none font-extrabold uppercase transition-colors duration-200",
+                              "font-display text-[clamp(1.4rem,1.1rem+0.8vw,2rem)] leading-none font-extrabold uppercase transition-[color,translate] duration-500 ease-out-expo group-hover:translate-x-1.5",
                               on ? "text-soot-950" : "text-stone group-hover:text-soot-900",
                             )}
                           >
@@ -295,8 +297,8 @@ export function Equipment() {
                     }}
                     data-id={e.id}
                     className={cn(
-                      "h-11 shrink-0 rounded-full border px-4 text-[15px] font-semibold whitespace-nowrap transition-colors duration-200",
-                      on ? "border-soot-950 bg-soot-950 text-white" : "border-soot-950/18 text-soot-900",
+                      "h-11 shrink-0 rounded-full border px-4 text-[15px] font-semibold whitespace-nowrap transition-[color,background-color,border-color,translate] duration-300 ease-out-expo hover:-translate-y-0.5 active:translate-y-0",
+                      on ? "border-soot-950 bg-soot-950 text-white" : "border-soot-950/18 text-soot-900 hover:border-soot-950/50",
                     )}
                   >
                     {e.name}

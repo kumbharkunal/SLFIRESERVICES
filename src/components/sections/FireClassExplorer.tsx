@@ -107,14 +107,21 @@ export function FireClassExplorer() {
                   tabIndex={on ? 0 : -1}
                   onClick={() => setActive(c.id)}
                   onKeyDown={onKey}
+                  // hover: the class letter lifts, the pictogram grows and the flame glyph flickers in
                   className={cn(
-                    "relative flex w-[132px] shrink-0 snap-start flex-col justify-between gap-6 rounded-sign border p-3.5 text-left transition-[background-color,border-color] duration-300 lg:w-auto lg:p-4",
+                    "group relative flex w-[132px] shrink-0 snap-start flex-col justify-between gap-6 rounded-sign border p-3.5 text-left transition-[background-color,border-color] duration-300 lg:w-auto lg:p-4",
                     on ? "powder-coat border-red-700 bg-red-700" : "border-white/12 bg-soot-900/60 hover:border-white/30",
                   )}
                 >
                   <span className="flex items-start justify-between">
-                    <span className="font-display text-[52px] leading-[0.8] font-extrabold lg:text-[64px]">{c.id}</span>
-                    <svg viewBox="0 0 24 24" className={cn("size-6 transition-opacity", on ? "opacity-100" : "opacity-0")} aria-hidden="true">
+                    <span className="font-display text-[52px] leading-[0.8] font-extrabold transition-transform duration-500 ease-out-expo group-hover:-translate-y-1 lg:text-[64px]">
+                      {c.id}
+                    </span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      className={cn("size-6 transition-[opacity,scale] duration-300", on ? "opacity-100 group-hover:scale-110" : "opacity-0 group-hover:opacity-50")}
+                      aria-hidden="true"
+                    >
                       <path
                         data-glyph={c.id}
                         d={FLAME}
@@ -128,7 +135,13 @@ export function FireClassExplorer() {
                   </span>
                   <span className="flex items-end justify-between gap-2">
                     <span className="text-[15px] leading-tight font-semibold">{c.name}</span>
-                    <Pictogram name={`class-${c.id}`} className={cn("size-8 shrink-0", on ? "text-white" : "text-white/55")} />
+                    <Pictogram
+                      name={`class-${c.id}`}
+                      className={cn(
+                        "size-8 shrink-0 transition-[color,scale] duration-500 ease-out-expo group-hover:scale-115",
+                        on ? "text-white" : "text-white/55 group-hover:text-white/85",
+                      )}
+                    />
                   </span>
                 </button>
               );

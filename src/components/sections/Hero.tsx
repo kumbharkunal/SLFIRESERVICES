@@ -5,10 +5,14 @@ import { Gauge } from "@/components/brand/Gauge";
 import { EmbersLazy } from "@/components/fx/EmbersLazy";
 import { MagneticCta } from "@/components/ui/MagneticCta";
 import { phones, telHref, whatsappUrl } from "@/content/site";
+import { cn } from "@/lib/cn";
 import { HeroScroll } from "./HeroScroll";
 
 const lines = ["Ready before", "the first", "spark."];
 const v = (o: Record<string, string | number>) => o as CSSProperties;
+// Shared by the heading and its decorative "hot" copy, so the two always set identically.
+const headline = "font-hero text-[clamp(3.25rem,20.5cqi,12rem)] leading-[0.84] font-extrabold tracking-[-0.012em] uppercase";
+const opsz: CSSProperties = { fontVariationSettings: '"opsz" 72' };
 
 export function Hero() {
   const primary = phones[0];
@@ -42,27 +46,32 @@ export function Hero() {
             </Label>
           </p>
 
-          <h1
-            id="hero-title"
-            className="relative mt-7 font-hero text-[clamp(3.25rem,20.5cqi,12rem)] leading-[0.84] font-extrabold tracking-[-0.012em] uppercase"
-            style={{ fontVariationSettings: '"opsz" 72' }}
-          >
-            {/* Inline lines + <br>: the headline is one text block, so it is the page's LCP at first paint. */}
-            {lines.map((line, i) => (
-              <Fragment key={line}>
-                {i > 0 && <br />}
-                <span className="hot-line">{line}</span>
-              </Fragment>
-            ))}
-            {/* The "hot" copy: same lines as blocks (identical line boxes), swept once per line on a first visit. */}
-            <span className="hot-copy" aria-hidden="true">
+          <div className="relative mt-7">
+            <h1 id="hero-title" className={headline} style={opsz}>
+              {/* Inline lines + <br>: the headline is one text block, so it is the page's LCP at first paint. */}
+              {lines.map((line, i) => (
+                <Fragment key={line}>
+                  {/* the space keeps the heading's text "Ready before the first spark." for search and copy */}
+                  {i > 0 && (
+                    <>
+                      {" "}
+                      <br />
+                    </>
+                  )}
+                  <span className="hot-line">{line}</span>
+                </Fragment>
+              ))}
+            </h1>
+            {/* The "hot" copy sits beside the heading (so the heading reads once), set in the same type with the
+                lines as blocks: identical line boxes, swept once per line on a first visit. */}
+            <div className={cn("hot-copy", headline)} style={opsz} aria-hidden="true">
               {lines.map((line, i) => (
                 <span key={line} className="hot" style={v({ "--i": i })}>
                   {line}
                 </span>
               ))}
-            </span>
-          </h1>
+            </div>
+          </div>
 
           {/* Static on purpose: readable in the first frame. The headline sweep and the gauge carry the intro. */}
           <p className="mt-7 max-w-140 text-body-l text-white/82">
