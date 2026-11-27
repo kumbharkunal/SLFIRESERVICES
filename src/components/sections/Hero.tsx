@@ -1,5 +1,5 @@
 import { Phone } from "@phosphor-icons/react/ssr";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { HazardRule, Label, SignTile } from "@/components/brand/Brand";
 import { Gauge } from "@/components/brand/Gauge";
 import { EmbersLazy } from "@/components/fx/EmbersLazy";
@@ -44,25 +44,33 @@ export function Hero() {
 
           <h1
             id="hero-title"
-            className="mt-7 font-hero text-[clamp(3.25rem,20.5cqi,12rem)] leading-[0.84] font-extrabold tracking-[-0.012em] uppercase"
+            className="relative mt-7 font-hero text-[clamp(3.25rem,20.5cqi,12rem)] leading-[0.84] font-extrabold tracking-[-0.012em] uppercase"
             style={{ fontVariationSettings: '"opsz" 72' }}
           >
+            {/* Inline lines + <br>: the headline is one text block, so it is the page's LCP at first paint. */}
             {lines.map((line, i) => (
-              <span key={line} className="hot-line" style={v({ "--i": i })}>
-                {line}
-                <span className="hot" aria-hidden="true">
+              <Fragment key={line}>
+                {i > 0 && <br />}
+                <span className="hot-line">{line}</span>
+              </Fragment>
+            ))}
+            {/* The "hot" copy: same lines as blocks (identical line boxes), swept once per line on a first visit. */}
+            <span className="hot-copy" aria-hidden="true">
+              {lines.map((line, i) => (
+                <span key={line} className="hot" style={v({ "--i": i })}>
                   {line}
                 </span>
-              </span>
-            ))}
+              ))}
+            </span>
           </h1>
 
-          <p className="hero-rise mt-7 max-w-[35rem] text-body-l text-white/82" style={v({ "--d": "0.34s" })}>
+          {/* Static on purpose: readable in the first frame. The headline sweep and the gauge carry the intro. */}
+          <p className="mt-7 max-w-140 text-body-l text-white/82">
             Hydrant systems, fire alarms and extinguishers for Bengaluru&rsquo;s factories, hospitals, offices and
             apartments. We supply them, install them and test them before we hand over.
           </p>
 
-          <div className="hero-rise mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center" style={v({ "--d": "0.46s" })}>
+          <div className="hero-rise mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center" style={v({ "--d": "0.3s" })}>
             <MagneticCta href={whatsappUrl("Hi SL Fire Service, I'd like a quote for my building.")}>Get a quote on WhatsApp</MagneticCta>
             <a
               href={telHref(primary.e164)}

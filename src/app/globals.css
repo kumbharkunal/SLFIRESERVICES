@@ -322,24 +322,28 @@ html.js:not(.intro-seen) .gauge-readout-ready {
 }
 
 /* ───────────── Hero headline: heats, then cools (first visit) ─────────────
-   The white H1 is the LCP and is painted immediately; an aria-hidden "hot" copy sweeps across each line once. */
+   The white H1 is the LCP and is painted immediately; an aria-hidden "hot" copy sweeps across each line once.
+   Visible lines are inline (split by <br>) so the whole H1 is a single LCP candidate; the copy sits on top
+   as block lines with the same line-height, so every line box lines up exactly. */
 .hot-line {
-  position: relative;
-  display: block;
   /* Each headline line is one line: a font swap can never re-wrap it (no layout shift). */
   white-space: nowrap;
 }
-.hot-line > .hot {
+.hot-copy {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+}
+.hot-copy > .hot {
+  display: block;
+  white-space: nowrap;
   color: transparent;
   background: linear-gradient(90deg, #f89908, #f48a09 45%, #e64106);
   -webkit-background-clip: text;
   background-clip: text;
   clip-path: inset(0 100% 0 0);
-  pointer-events: none;
 }
-html.js:not(.intro-seen) .hot-line > .hot {
+html.js:not(.intro-seen) .hot-copy > .hot {
   animation: hot-sweep 1.15s cubic-bezier(0.65, 0, 0.35, 1) both;
   animation-delay: calc(0.12s + var(--i, 0) * 0.09s);
 }
