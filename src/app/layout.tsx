@@ -4,11 +4,13 @@ import { business, flags } from "@/content/site";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
+// Display face: `block` so the hero headline is never painted in a wider fallback and re-wrapped (CLS).
+// It is preloaded and small (latin subset), so the block period is short.
 const display = Big_Shoulders({
   subsets: ["latin"],
   variable: "--font-big-shoulders",
   axes: ["opsz"],
-  display: "swap",
+  display: "block",
 });
 
 const body = Atkinson_Hyperlegible_Next({
@@ -33,6 +35,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://slfireservices.vercel.app"),
   title,
   description,
+  applicationName: business.name,
   robots: flags.noindex ? { index: false, follow: false } : { index: true, follow: true },
   openGraph: {
     type: "website",
@@ -52,9 +55,15 @@ export const viewport: Viewport = {
   themeColor: "#15110E",
 };
 
+// Runs before first paint: enables the CSS-only first-visit intro, and skips it on repeat visits this session.
+const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('slfs-intro'))d.classList.add('intro-seen')}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );
