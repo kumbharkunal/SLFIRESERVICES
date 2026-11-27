@@ -81,12 +81,21 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       .catch(() => {});
 
     // Deferred sections render one per idle period once the page has loaded (each is a small layout, never a
-    // long task); when the last one is in, every trigger is re-measured against the real heights.
+    // long task); when the last one is in, every trigger is re-measured against the real heights. While the
+    // visitor is scrolling nothing is added (sections near the viewport render by themselves anyway), so the
+    // extra layout never lands in a scroll frame on a slow phone.
     const w = window as IdleWindow;
     let idleId: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let lastScroll = 0;
+    const onScroll = () => (lastScroll = performance.now());
+    window.addEventListener("scroll", onScroll, { passive: true });
     const step = () => {
       if (!live) return;
+      if (performance.now() - lastScroll < 450) {
+        timer = setTimeout(schedule, 250);
+        return;
+      }
       const next = document.querySelector(".cv-defer");
       if (!next) {
         ScrollTrigger.refresh();
@@ -106,6 +115,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => {
       live = false;
       window.removeEventListener("load", startRendering);
+      window.removeEventListener("scroll", onScroll);
       clearTimeout(timer);
       if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
       if (tick) gsap.ticker.remove(tick);
