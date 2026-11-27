@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "images": "node scripts/images.mjs",
+    "fonts:hero": "node scripts/fonts/hero-font.mjs",
     "predev": "node scripts/images.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/images.mjs",
@@ -37,6 +38,7 @@
     "lighthouse": "^13.6.0",
     "potrace": "^2.1.8",
     "sharp": "^0.35.5",
+    "subset-font": "^2.9.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5"
   }

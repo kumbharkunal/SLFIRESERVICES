@@ -44,7 +44,7 @@ export function Hero() {
 
           <h1
             id="hero-title"
-            className="mt-7 font-display text-[clamp(3.25rem,20.5cqi,12rem)] leading-[0.84] font-extrabold tracking-[-0.012em] uppercase"
+            className="mt-7 font-hero text-[clamp(3.25rem,20.5cqi,12rem)] leading-[0.84] font-extrabold tracking-[-0.012em] uppercase"
             style={{ fontVariationSettings: '"opsz" 72' }}
           >
             {lines.map((line, i) => (
@@ -83,7 +83,7 @@ export function Hero() {
             style={{ background: "radial-gradient(circle, rgb(248 153 8 / 0.18), rgb(230 65 6 / 0.08) 40%, transparent 68%)" }}
           />
           <div className="hero-gauge ml-auto -mr-[16vw] w-[min(84vw,380px)] sm:-mr-[8vw] lg:mr-[-9%] lg:w-[min(42vw,580px)]">
-            <Gauge idPrefix="hero" className="h-auto w-full drop-shadow-[0_30px_60px_rgb(0_0_0/0.55)]" />
+            <Gauge idPrefix="hero" className="w-full" />
           </div>
         </div>
       </div>

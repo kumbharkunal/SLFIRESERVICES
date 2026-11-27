@@ -5,8 +5,8 @@ import { emberState } from "./ember-state";
 
 /**
  * Controlled embers: a canvas-2D particle field behind the hero.
- * - Pre-rendered glow sprites, additive blending, device pixel ratio capped (1.5 desktop / 1.25 mobile).
- * - 120 particles on desktop, 48 on mobile. Paused off-screen and in hidden tabs.
+ * - Pre-rendered glow sprites, additive blending, device pixel ratio capped (1.5 desktop / 1 mobile).
+ * - 110 particles on desktop, 36 on mobile. Paused off-screen and in hidden tabs.
  * - `emberState.cool` (driven by scroll) lowers spawn rate and brightness and turns embers into grey smoke.
  */
 type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; seed: number; smoke: boolean };
@@ -21,8 +21,8 @@ export default function Embers() {
     if (!ctx) return;
 
     const mobile = window.matchMedia("(max-width: 1023.98px)").matches;
-    const COUNT = mobile ? 48 : 120;
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+    const COUNT = mobile ? 36 : 110;
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
 
     // Sprites: hot (amber core → red halo) and smoke (soft grey).
     const sprite = (stops: [number, string][]) => {

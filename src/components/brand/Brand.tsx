@@ -2,8 +2,11 @@ import Image from "next/image";
 import { cn } from "@/lib/cn";
 import { Pictogram, type PictogramName } from "./Pictogram";
 
-/** The traced client logo. Never recoloured; on dark surfaces it always sits on a white plate. */
-export function Logo({ className, plate = false }: { className?: string; plate?: boolean }) {
+/**
+ * The traced client logo. Never recoloured; on dark surfaces it always sits on a white plate.
+ * `eager` for the copies in the first viewport (the nav), so the brand mark never pops in late.
+ */
+export function Logo({ className, plate = false, eager = false }: { className?: string; plate?: boolean; eager?: boolean }) {
   const img = (
     <Image
       src="/brand/logo.svg"
@@ -11,6 +14,7 @@ export function Logo({ className, plate = false }: { className?: string; plate?:
       width={1248}
       height={416}
       unoptimized
+      loading={eager ? "eager" : "lazy"}
       draggable={false}
       className={cn("block h-auto select-none", plate ? "w-full" : className)}
     />

@@ -59,13 +59,17 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     // QA hook: ?debug exposes ScrollTrigger for inspection.
     if (new URLSearchParams(window.location.search).has("debug")) (window as unknown as { __ST: unknown }).__ST = ScrollTrigger;
 
-    // Layout settles after fonts, streamed sections and images; re-measure every trigger then.
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh).catch(() => {});
-    window.addEventListener("load", refresh, { once: true });
+    // ScrollTrigger already re-measures on DOMContentLoaded and load. Fonts that finish after load
+    // (the lazily used mono face) can still move things, so re-measure once more only in that case.
+    let live = true;
+    document.fonts?.ready
+      .then(() => {
+        if (live && document.readyState === "complete") ScrollTrigger.refresh();
+      })
+      .catch(() => {});
 
     return () => {
-      window.removeEventListener("load", refresh);
+      live = false;
       if (tick) gsap.ticker.remove(tick);
       lenisRef.current?.destroy();
       lenisRef.current = null;

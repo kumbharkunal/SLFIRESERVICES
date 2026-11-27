@@ -41,8 +41,6 @@ export function Nav() {
   const mobileNeedle = useRef<SVGGElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const openRef = useRef(open);
-  openRef.current = open;
 
   /* ── Scroll-linked state: theme under the pill, active section, compact, hide-on-fast-scroll, gauge ── */
   useEffect(() => {
@@ -124,6 +122,7 @@ export function Nav() {
   useEffect(() => {
     if (!open) return;
     const root = panel.current;
+    const button = menuButton.current;
     if (!root) return;
     const focusables = () =>
       Array.from(root.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")).filter(
@@ -153,7 +152,7 @@ export function Nav() {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      if (root.contains(document.activeElement)) menuButton.current?.focus({ preventScroll: true });
+      if (root.contains(document.activeElement)) button?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -181,14 +180,14 @@ export function Nav() {
   const go = useCallback(
     (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
-      if (openRef.current) {
+      if (open) {
         pending.current = id;
         setOpen(false);
         return;
       }
       scrollTo(id === "top" ? 0 : `#${id}`, id === "top" ? { offset: 0 } : undefined);
     },
-    [scrollTo],
+    [scrollTo, open],
   );
 
   const quote = whatsappUrl();
@@ -214,7 +213,7 @@ export function Nav() {
             )}
           >
             <a href="#top" onClick={go("top")} className="flex items-center gap-2.5 rounded-full py-1 pr-2" aria-label="SL Fire Service, back to top">
-              <Logo plate className="w-[128px]" />
+              <Logo plate eager className="w-[128px]" />
               <NavGauge needleRef={desktopNeedle} />
             </a>
             <ul className="mx-auto flex items-center">
@@ -308,7 +307,7 @@ export function Nav() {
               style={{ height: PILL_H }}
             >
               <a href="#top" onClick={go("top")} className="flex items-center gap-2 rounded-full py-1" aria-label="SL Fire Service, back to top">
-                <Logo plate className="w-[118px]" />
+                <Logo plate eager className="w-[118px]" />
                 <NavGauge needleRef={mobileNeedle} />
               </a>
               <button

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Big_Shoulders, Martian_Mono } from "next/font/google";
 import { business, flags } from "@/content/site";
 import "lenis/dist/lenis.css";
+import "./hero-font.css";
 import "./globals.css";
 
 // Display face: `block` so the hero headline is never painted in a wider fallback and re-wrapped (CLS).

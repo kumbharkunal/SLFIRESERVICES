@@ -124,6 +124,11 @@
 }
 
 /* ───────────── Type helpers ───────────── */
+/* Hero headline: an inline static subset of the display face (hero-font.css) paints in the first frame;
+   the full variable font takes over for any glyph the subset lacks. */
+@utility font-hero {
+  font-family: "Big Shoulders Hero", var(--font-display);
+}
 @utility font-display-tight {
   font-family: var(--font-display);
   font-weight: 800;
@@ -247,13 +252,13 @@
 
 /* ───────────── Gauge (hero instrument) ─────────────
    The needle rests on READY in the markup. On a first visit (html.js without .intro-seen) a CSS keyframe
-   sweeps it up from RECHARGE with one overshoot — no JavaScript, so it can't delay first paint. */
+   sweeps it up from RECHARGE with one overshoot — no JavaScript, so it can't delay first paint.
+   The needle is its own <svg> box centred on the hub, so the rotation is a composited transform. */
 html {
   scrollbar-gutter: stable;
 }
 .gauge-needle {
-  transform-box: view-box;
-  transform-origin: 200px 200px;
+  transform-origin: 50% 50%;
 }
 .gauge-readout-recharge {
   opacity: 0;
@@ -391,10 +396,4 @@ html.js:not(.intro-seen) .hero-rise {
     transition-duration: 0.12s !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Long sections below the fold render lazily. */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
 }

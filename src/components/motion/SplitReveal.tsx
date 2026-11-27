@@ -32,7 +32,7 @@ export function SplitReveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const init = contextSafe((SplitText: SplitTextType) => setup(el, SplitText));
+    const init = contextSafe((SplitText: SplitTextType) => setupSplit(el, SplitText, start));
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -43,40 +43,38 @@ export function SplitReveal({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [contextSafe]);
-
-  function setup(el: HTMLElement, SplitText: SplitTextType) {
-    {
-      const mm = gsap.matchMedia();
-      mm.add(mq.reduce, () => {
-        gsap.from(el, { opacity: 0, duration: 0.4, ease: "none", scrollTrigger: { trigger: el, start, once: true } });
-      });
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        let played = false;
-        const split = SplitText.create(el, {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          linesClass: "split-line",
-          onSplit(self) {
-            if (played) return;
-            return gsap.from(self.lines, {
-              yPercent: 108,
-              duration: 1.05,
-              stagger: 0.075,
-              ease: "slOut",
-              scrollTrigger: { trigger: el, start, once: true, onEnter: () => (played = true) },
-            });
-          },
-        });
-        return () => split.revert();
-      });
-    }
-  }
+  }, [contextSafe, start]);
 
   return (
     <Tag ref={ref} id={id} className={className}>
       {children}
     </Tag>
   );
+}
+
+function setupSplit(el: HTMLElement, SplitText: SplitTextType, start: string) {
+  const mm = gsap.matchMedia();
+  mm.add(mq.reduce, () => {
+    gsap.from(el, { opacity: 0, duration: 0.4, ease: "none", scrollTrigger: { trigger: el, start, once: true } });
+  });
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    let played = false;
+    const split = SplitText.create(el, {
+      type: "lines",
+      mask: "lines",
+      autoSplit: true,
+      linesClass: "split-line",
+      onSplit(self) {
+        if (played) return;
+        return gsap.from(self.lines, {
+          yPercent: 108,
+          duration: 1.05,
+          stagger: 0.075,
+          ease: "slOut",
+          scrollTrigger: { trigger: el, start, once: true, onEnter: () => (played = true) },
+        });
+      },
+    });
+    return () => split.revert();
+  });
 }

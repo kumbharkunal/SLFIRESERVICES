@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { EquipmentDrawing, EXT_CAPS, extBand, extBody, extHeadY, extHose } from "@/components/brand/Drawings";
 import { Pictogram } from "@/components/brand/Pictogram";
 import { SplitReveal } from "@/components/motion/SplitReveal";
@@ -175,13 +175,15 @@ function LabelCard({
 }
 
 export function Equipment() {
-  const [id, setId] = useState(equipment[0].id);
+  const [id, setItem] = useState(equipment[0].id);
+  // The first card waits for the section to scroll in; once the visitor picks another item, cards play at once.
+  const [picked, setPicked] = useState(false);
+  const setId = (next: string) => {
+    setPicked(true);
+    setItem(next);
+  };
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const firstCard = useRef(true);
-  useEffect(() => {
-    firstCard.current = false;
-  }, []);
   const item = equipment.find((e) => e.id === id)!;
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -322,7 +324,7 @@ export function Equipment() {
                 setId(ids[(i + (dx < 0 ? 1 : -1) + ids.length) % ids.length]);
               }}
             >
-              <LabelCard key={item.id} item={item} animateKey={item.id} deferToScroll={firstCard.current} />
+              <LabelCard key={item.id} item={item} animateKey={item.id} deferToScroll={!picked} />
               <p className="label-mono mt-3 text-stone lg:hidden">
                 {equipment.findIndex((x) => x.id === id) + 1} / {equipment.length} · swipe the card for the next item
               </p>
