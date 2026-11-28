@@ -6,14 +6,15 @@
  *   npm run images -- --force (rebuild everything)
  *
  * For each slot in src/content/images.manifest.json:
- *   • PNG present at public/<src>  → crop to the slot ratio around its focal point, resize to maxWidth,
- *                                     write <name>.webp + <name>.avif next to it.
+ *   • PNG/JPEG at public/<src>     → crop to the slot ratio around its focal point, resize to maxWidth,
+ *                                     write <name>.<hash>.webp + .avif next to it (new hash, new URL).
  *   • PNG missing                  → render a brand-tinted placeholder to the same outputs,
  *                                     so the site always looks finished.
  * Results (size, blur placeholder, placeholder flag) go to src/content/images.generated.json.
  */
 import sharp from "sharp";
-import { readFile, writeFile, stat, access } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, writeFile, stat, access, rm } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -90,12 +91,15 @@ async function blurOf(buffer) {
 const result = {};
 let changed = 0;
 
+// Outputs carry a short content hash (<name>.<hash>.webp / .avif). Swapping an image therefore always gives
+// it a new URL, so no image cache (next/image, Vercel's optimiser, browsers) can keep serving the old one.
+const publicFile = (publicPath) => path.join(root, "public", publicPath.replace(/^\//, ""));
+const avifOf = (publicWebp) => publicWebp.replace(/\.webp$/, ".avif");
+
 for (const [slot, s] of Object.entries(manifest)) {
   const srcPath = path.join(root, "public", s.src);
-  const base = srcPath.replace(/\.png$/i, "");
-  const webpPath = `${base}.webp`;
-  const avifPath = `${base}.avif`;
-  const publicWebp = "/" + s.src.replace(/\.png$/i, ".webp");
+  // Sources may be PNG (AI images) or JPEG (photos).
+  const sourceExt = /\.(png|jpe?g)$/i;
   const hasSource = await exists(srcPath);
   const [rw, rh] = s.ratio;
 
@@ -104,7 +108,13 @@ for (const [slot, s] of Object.entries(manifest)) {
     : `${PLACEHOLDER_VERSION}:${rw}x${rh}:${s.focal.join(",")}:${s.pictogram}`;
 
   const prev = previous[slot];
-  if (!force && prev && prev.signature === signature && (await exists(webpPath)) && (await exists(avifPath))) {
+  if (
+    !force &&
+    prev &&
+    prev.signature === signature &&
+    (await exists(publicFile(prev.src))) &&
+    (await exists(publicFile(avifOf(prev.src))))
+  ) {
     result[slot] = prev;
     continue;
   }
@@ -136,8 +146,13 @@ for (const [slot, s] of Object.entries(manifest)) {
   }
 
   const master = await pipeline.toBuffer();
-  await sharp(master).webp({ quality: 80, effort: 5 }).toFile(webpPath);
-  await sharp(master).avif({ quality: 52, effort: 4 }).toFile(avifPath);
+  const hash = createHash("sha1").update(master).digest("hex").slice(0, 8);
+  const publicWebp = "/" + s.src.replace(sourceExt, `.${hash}.webp`);
+  await sharp(master).webp({ quality: 80, effort: 5 }).toFile(publicFile(publicWebp));
+  await sharp(master).avif({ quality: 52, effort: 4 }).toFile(publicFile(avifOf(publicWebp)));
+  // Remove the outputs this image replaces (older hashed names, or the pre-hash <name>.webp/.avif).
+  const stale = new Set([prev?.src, "/" + s.src.replace(sourceExt, ".webp")].filter((p) => p && p !== publicWebp));
+  for (const old of stale) for (const f of [old, avifOf(old)]) await rm(publicFile(f), { force: true });
   result[slot] = {
     src: publicWebp,
     width,

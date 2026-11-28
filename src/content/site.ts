@@ -444,23 +444,25 @@ export const instagramPosts = [
   { url: "https://www.instagram.com/p/Df5OfpME68S/", type: "Post", title: "Company profile", when: "Nov 2026" },
 ] as const;
 
-/* ───────────────────────────── Real photos ───────────────────────────── */
-// Downloaded with Kunal's approval (26 Nov 2026). Each links to its source.
+/* ───────────────────────────── Work photos ───────────────────────────── */
+// TODO(client): replace with SL Fire Service's own project photos. The client has none to send yet
+// (28 Nov 2026), so these are openly licensed sample photos from Wikimedia Commons, credited as their
+// CC BY-SA licences require (author, licence, link; resized to 1800 × 1350). The section says they are
+// samples, so no visitor reads them as SL's own sites. The IndiaMART photos used before were removed
+// by Kunal on 28 Nov; they are still in git history (public/images/work/*.png) if wanted back.
 
 export const workPhotos = [
   {
-    slot: "work-fabrication",
-    caption: "Steel fabrication on site",
-    source: "IndiaMART album",
-    when: "Aug 2023",
-    url: "https://www.indiamart.com/slfireservice/profile.html",
+    slot: "work-equipment",
+    caption: "Sprinkler valve sets in a pump room",
+    credit: "Kgbo · CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:Automatic_Fire_Sprinkler_Systems,_Brisbane,_2021.jpg",
   },
   {
-    slot: "work-equipment",
-    caption: "Sprinklers, valves and fittings",
-    source: "IndiaMART album",
-    when: "Aug 2023",
-    url: "https://www.indiamart.com/slfireservice/profile.html",
+    slot: "work-fabrication",
+    caption: "Welding a joint on a steel main",
+    credit: "Hamid Soufi · CC BY-SA 3.0",
+    url: "https://commons.wikimedia.org/wiki/File:Gas_pipeline_welding_,_Azna_2017.jpg",
   },
 ] as const;
 

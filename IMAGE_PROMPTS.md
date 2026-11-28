@@ -68,13 +68,38 @@ Studio macro photograph, portrait orientation. A brass gate valve and a round pr
 
 ---
 
-## Real photos (from the client or their listings, not ChatGPT)
+Status (28 Nov 2026): images 1–4 are in place.
+
+---
+
+## Work photos ("On the job" section)
+
+The client has no project photos yet, so the section uses two openly licensed **sample photos** from Wikimedia Commons. The section text says they're samples, and each caption credits its author and licence and links to the source, as CC BY-SA requires.
+
+| Save path | What | Source · licence |
+|---|---|---|
+| `public/images/work/sprinkler-valves.jpg` | Sprinkler valve sets in a pump room | [Kgbo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Automatic_Fire_Sprinkler_Systems,_Brisbane,_2021.jpg) · CC BY-SA 4.0 |
+| `public/images/work/pipe-welding.jpg` | Welding a joint on a steel main | [Hamid Soufi, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gas_pipeline_welding_,_Azna_2017.jpg) · CC BY-SA 3.0 |
+
+**To swap in the client's photos:** save them over these paths (JPEG or PNG; 4:3, at least 1400 px wide), update `src` in `src/content/images.manifest.json` if the name changes, then in `workPhotos` (`src/content/site.ts`) replace each `credit` and `url` with the real project and date. Remove "These are sample photos…" from the intro in `src/components/sections/Work.tsx` at the same time.
+
+**Or generate matching AI images** with the two prompts below (4:3 crops of 3:2 renders). Then change the captions so they don't present AI images as real projects.
+
+```
+Photorealistic editorial photograph. Inside a covered steel-fabrication workshop on the outskirts of Bengaluru, an Indian fabricator in his forties, wearing a welding helmet flipped up, a leather apron, heavy leather gloves and safety boots, is grinding the weld seam on a red-painted mild-steel fire hydrant header pipe resting on steel stands. A small, controlled shower of orange grinding sparks falls toward the concrete floor. Behind him, lengths of red-painted pipe, flanges and a half-built pump-room manifold rest on racks under a corrugated metal roof, with soft daylight entering from an open side. Shot on a 35 mm lens at f/2.8 from waist height; the grinder, the weld seam and his gloved hands are the sharpest point, centred in the frame. Lighting: soft cool daylight from the open side mixed with the warm amber glow of the sparks. Colour palette: deep red-orange (#E64106) on the pipes, warm amber (#F89908) sparks and highlights, off-white daylight, deep soot-black shadows (#15110E). Mood: careful, skilled, unhurried craft. Keep the subject centred so the frame can be cropped to 4:3. Aspect ratio 3:2, 1536 × 1024 pixels, landscape. Exclude: any text, letters, numbers or signage; logos and brand names; certification marks; watermarks; firefighters; fire trucks; flames, smoke or burning buildings; injured people.
+```
+
+```
+Photorealistic product photograph on a workshop bench. Neatly arranged fire-protection fittings on a dark steel workbench: two red cast-iron landing valves with brass outlets, three brass branch-pipe nozzles, a row of chrome and brass sprinkler heads, a coiled white canvas fire hose with brass couplings, a red hand-wheel gate valve and two pressure gauges with blank white dials and no numbers. Behind them, out of focus, a red hose box and pipe racks in a warm-lit storeroom. Shot from a 30-degree elevated angle with a 50 mm lens at f/4; the landing valves in the centre are the sharpest point, the arrangement centred in the frame. Lighting: soft warm key light from the upper left, gentle amber rim light on the brass, deep shadows. Colour palette: deep red-orange (#E64106), warm brass and amber (#F89908), chrome highlights, soot-black background (#15110E). Mood: orderly, ready to install. Keep the arrangement centred so the frame can be cropped to 4:3. Aspect ratio 3:2, 1536 × 1024 pixels, landscape. Exclude: any text, letters, numbers or markings on dials; logos and brand names; ISI, BIS or certification marks; watermarks; flames or smoke; people.
+```
+
+---
+
+## Real photos still wanted from the client
 
 | Save path | What | Source | Status |
 |---|---|---|---|
-| `public/images/work/fabrication-site.png` | Steel fabrication on site | IndiaMART album, "Manufacturing Unit" (1152 × 864) | ✓ In place |
-| `public/images/work/equipment-display.png` | Sprinklers, valves and fittings | IndiaMART album, "Our Warehouse" (1000 × 750) | ✓ In place |
-| `public/images/work/office-abbigere.png` | Office reception with the SL Fire sign | Google Maps "By owner" photo (1728 × 2304) | Pending: download when Chrome is connected, or ask the client |
+| `public/images/work/office-abbigere.png` | Office reception with the SL Fire sign | Google Maps "By owner" photo (1728 × 2304), or the client | Pending (slot hidden until then) |
 | `public/images/work/site-01.png` … `site-06.png` | Hydrant installs, pump rooms, alarm panels, fabrication | **Client.** Ideally 3:2, at least 2000 px on the long side | Ask the client |
 | `references/logo-original.(svg\|ai\|pdf\|png)` | Original logo artwork | **Client** | Ask the client |
 

@@ -36,22 +36,22 @@
     "alt": "Close-up of a brass valve and pressure gauge on a red fire main"
   },
   "work-fabrication": {
-    "src": "images/work/fabrication-site.png",
+    "src": "images/work/pipe-welding.jpg",
     "ratio": [4, 3],
-    "focal": [0.5, 0.5],
+    "focal": [0.55, 0.45],
     "maxWidth": 1400,
-    "kind": "real",
+    "kind": "stock",
     "pictogram": "pipeline",
-    "alt": "A large ring-stiffened steel vessel being fabricated on an open site"
+    "alt": "A welder in a leather jacket welding a joint on a steel pipeline, sparks flying"
   },
   "work-equipment": {
-    "src": "images/work/equipment-display.png",
+    "src": "images/work/sprinkler-valves.jpg",
     "ratio": [4, 3],
     "focal": [0.5, 0.5],
     "maxWidth": 1400,
-    "kind": "real",
+    "kind": "stock",
     "pictogram": "hydrant",
-    "alt": "Sprinkler heads, valves and fittings laid out on a glass table"
+    "alt": "Five red sprinkler valve sets with pressure gauges on a pump-room wall"
   },
   "work-office": {
     "src": "images/work/office-abbigere.png",

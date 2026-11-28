@@ -15,6 +15,9 @@ import { loadSvgPlugins, useLoaded } from "@/lib/gsap-load";
 
 const picto: Record<SystemId, PictogramName> = { hydrant: "hydrant", alarm: "alarm", pipeline: "pipeline" };
 const code: Record<SystemId, string> = { hydrant: "SYS · HYD", alarm: "SYS · ALM", pipeline: "SYS · PIP" };
+// The schematic card sits on the quiet side of each photo, clear of its subject (hydrant: technician on the
+// left; alarm: technician and panel on the right; pipeline: gauge in the middle, pipe runs along the bottom).
+const cardSide: Record<SystemId, "left" | "right"> = { hydrant: "right", alarm: "left", pipeline: "left" };
 
 /** Line schematics drawn over the photo plate (viewBox 0 0 240 150). */
 function Schematic({ id }: { id: SystemId }) {
@@ -37,7 +40,7 @@ function Schematic({ id }: { id: SystemId }) {
         <circle {...s} cx="176" cy="128" r="11" />
         <path {...s} d="M160 138h44M187 128h22v-24" />
         <path {...s} strokeDasharray="3 4" d="M8 14h232" />
-        <text x="10" y="10" className="schematic-label fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">RISER · LANDING VALVES · HOSE BOX · PUMP</text>
+        <text x="10" y="10" className="schematic-label fill-current" fontSize="6.4" fontFamily="var(--font-mono)" letterSpacing="1" textLength="220" lengthAdjust="spacingAndGlyphs">RISER · LANDING VALVES · HOSE BOX · PUMP</text>
       </svg>
     );
   if (id === "alarm")
@@ -61,7 +64,7 @@ function Schematic({ id }: { id: SystemId }) {
         {[[150, 124], [118, 124]].map(([x, y]) => (
           <path key={x} {...s} d={`M${x - 8} ${y + 1}a8 8 0 0 1 16 0`} />
         ))}
-        <text x="14" y="140" className="schematic-label fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">PANEL · DETECTORS · CALL POINTS · SOUNDERS</text>
+        <text x="14" y="140" className="schematic-label fill-current" fontSize="6.4" fontFamily="var(--font-mono)" letterSpacing="1" textLength="212" lengthAdjust="spacingAndGlyphs">PANEL · DETECTORS · CALL POINTS · SOUNDERS</text>
       </svg>
     );
   return (
@@ -80,7 +83,7 @@ function Schematic({ id }: { id: SystemId }) {
       <path {...s} d="M196 90l5-5" />
       <path {...s} d="M30 62V40M24 40h12" />
       <path {...s} strokeDasharray="3 4" d="M10 136h220" />
-      <text x="12" y="146" className="schematic-label fill-current" fontSize="7" fontFamily="var(--font-mono)" letterSpacing="1.4">PUMP SET · HEADER · VALVES · GAUGE</text>
+      <text x="12" y="146" className="schematic-label fill-current" fontSize="6.4" fontFamily="var(--font-mono)" letterSpacing="1" textLength="180" lengthAdjust="spacingAndGlyphs">PUMP SET · HEADER · VALVES · GAUGE</text>
     </svg>
   );
 }
@@ -245,8 +248,14 @@ export function Systems() {
               ) : (
                 <>
                   <SlotImage slot={sys.image as "systems-hydrant"} sizes="(min-width: 1024px) 62vw, 100vw" className="aspect-[3/2]" />
-                  <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-[10px] border border-white/10 bg-soot-950/72 p-3 text-amber backdrop-blur-md sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[min(56%,360px)] sm:p-4">
-                    <div className="dot-grid-dark aspect-[240/150] w-full">
+                  {/* Corner card, never over the photo's subject; on phones it stays small and drops its tiny label. */}
+                  <div
+                    className={cn(
+                      "pointer-events-none absolute bottom-3 w-[46%] rounded-[10px] border border-white/10 bg-soot-950/72 p-2 text-amber backdrop-blur-md sm:bottom-5 sm:w-[min(48%,340px)] sm:p-4",
+                      cardSide[active] === "left" ? "left-3 sm:left-5" : "right-3 sm:right-5",
+                    )}
+                  >
+                    <div className="dot-grid-dark aspect-[240/150] w-full max-sm:[&_.schematic-label]:hidden">
                       <Schematic id={active} />
                     </div>
                   </div>

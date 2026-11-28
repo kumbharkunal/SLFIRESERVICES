@@ -1,54 +1,54 @@
 {
   "systems-hydrant": {
-    "src": "/images/systems/hydrant.webp",
-    "width": 1600,
-    "height": 1067,
-    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADwAQCdASoQAAsAA4BaJYgCdAEO9roBAAAA/vV1pxrAcmN2S3YEvKdcIAA=",
-    "placeholder": true,
-    "signature": "ph-v3:3x2:0.3,0.55:hydrant"
+    "src": "/images/systems/hydrant.71bf0cb1.webp",
+    "width": 1536,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoQAAsAA4BaJbACdADdLhW/IAD+3Jn775l7p7oC8GrIWUHeeQcPws3u0E2FE8irBl4u+KbeAG5I4VSUid313GaF2AW/MCaJETYAAA==",
+    "placeholder": false,
+    "signature": "src:1795858649297.9995:2111206:3x2:0.3,0.55:1800"
   },
   "systems-alarm": {
-    "src": "/images/systems/alarm.webp",
-    "width": 1600,
-    "height": 1067,
-    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADwAQCdASoQAAsAA4BaJYgCdAEO99D8twAA/vV2DZs53zINDXM2s5l8AAA=",
-    "placeholder": true,
-    "signature": "ph-v3:3x2:0.68,0.45:alarm"
+    "src": "/images/systems/alarm.6b9ff68c.webp",
+    "width": 1536,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAwAgCdASoQAAsAA4BaJaACsAEWlpbOvGdd8AD+5/4R5uvlyp2xzmzXtqt65Mq7iinM4PZdcI61qfG5AY+PHGrmWnKyn0LcUo8Q9kLqbjGK4JvLFHkjIn9I5J3ljqgA",
+    "placeholder": false,
+    "signature": "src:1795858658715.3872:1956109:3x2:0.68,0.45:1800"
   },
   "systems-pipeline": {
-    "src": "/images/systems/pipeline.webp",
-    "width": 1600,
-    "height": 1067,
-    "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAADQAQCdASoQAAsAA4BaJQBOgCHfNXpFgAD+9XWnNGX52Juw54X/hqgA",
-    "placeholder": true,
-    "signature": "ph-v3:3x2:0.5,0.5:pipeline"
+    "src": "/images/systems/pipeline.7fac0f14.webp",
+    "width": 1536,
+    "height": 1024,
+    "blurDataURL": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAgCdASoQAAsAA4BaJbACdAYv1kz+ztWAAP70oQV958dqEwiNZa6GklQrs7RufxwSaG/W77PrpWQF8BsUBViaK40Mzr14U27f4mnFZn6eCNDYx5C+lUIHv0dwIu+BYoAAAA==",
+    "placeholder": false,
+    "signature": "src:1795858666730.3318:2098024:3x2:0.5,0.5:1800"
   },
   "why-valve": {
-    "src": "/images/why/valve-macro.webp",
-    "width": 1200,
-    "height": 1800,
-    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASoQABgAPu1mqk4ppaOiMAgBMB2JYwCsADBhamWzaSAA/u/FVqne4xoXZTI+SfKkpHA6tbAyPkJDFKAA",
-    "placeholder": true,
-    "signature": "ph-v3:2x3:0.5,0.32:gauge"
+    "src": "/images/why/valve-macro.90d69a79.webp",
+    "width": 1024,
+    "height": 1536,
+    "blurDataURL": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAQBACdASoQABgAPu1iqU2ppaQiMAgBMB2JbACdMoADJ6A/gVtW8Zl22AD+42Y/hGDDrwyg4kxfuV6c+oBg560eLhHcsAiQMUxE+nT0yaXITNXnQah3/jCZAEwNe3cHP7cOM2KRQZ+2+rWYUxVevL138fPG8C0dogOeuhs8AAA=",
+    "placeholder": false,
+    "signature": "src:1795858676591.447:1972027:2x3:0.5,0.32:1200"
   },
   "work-fabrication": {
-    "src": "/images/work/fabrication-site.webp",
-    "width": 1152,
-    "height": 864,
-    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAQCdASoQAAwAA4BaJQBOgCKhiZkAAPR3NpEj6YeLZLmiFwABB69RPv3PMkN1z3xE6NAlDtXi+VHDVV2aHO10/TDfAla658f59oAA",
+    "src": "/images/work/pipe-welding.8b74b3dc.webp",
+    "width": 1400,
+    "height": 1050,
+    "blurDataURL": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQAgCdASoQAAwAA4BaJaAC7AYtfL2C3kiAAP7SLx25W9pw8sk4Ln365DgwDrxUAbSAZiOa31cMUt7+8HDEfAN8WiLGro9w3eUMOayTkkpB/AYcB54WIPGjMn6sEGuhSPTAAAAA",
     "placeholder": false,
-    "signature": "src:1795716016730.383:1977532:4x3:0.5,0.5:1400"
+    "signature": "src:1795859353691:329651:4x3:0.55,0.45:1400"
   },
   "work-equipment": {
-    "src": "/images/work/equipment-display.webp",
-    "width": 1000,
-    "height": 750,
-    "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAQCdASoQAAwAA4BaJYwCdACxYQtcYAD+welvwUFAA/GWSjNDJ9pMIA/NztWGzOR7VLUPgZ6rN5IfIYcGB2SBmwzbpdW97zqCAe75hvI+eUSFsAVE9LMMf+BEgAAA",
+    "src": "/images/work/sprinkler-valves.6150c46c.webp",
+    "width": 1400,
+    "height": 1050,
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAQCdASoQAAwAA4BaJaACdACKIH3AAAD+z4F9pqfSLD9Ka5cf34SmAXrsduN67Lrkutqwq2jrMOnbk1KwVXKXakVNjaTnYKULG1gQhjYGQAAA",
     "placeholder": false,
-    "signature": "src:1795716016770.1118:1914617:4x3:0.5,0.5:1400"
+    "signature": "src:1795859351425:503592:4x3:0.5,0.5:1400"
   },
   "work-office": {
-    "src": "/images/work/office-abbigere.webp",
+    "src": "/images/work/office-abbigere.34c70aff.webp",
     "width": 1200,
     "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAwCdASoQABUAPu1iqU2ppaQiMAgBMB2JZQC7ADBdhJTgAP7v5guPkeUKuD47xUAKqR20+YMC54sT0oWv9s9YAAA=",

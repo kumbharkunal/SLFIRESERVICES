@@ -9,7 +9,7 @@ type Generated = { src: string; width: number; height: number; blurDataURL: stri
 export function slotInfo(slot: SlotName) {
   const g = (generated as Record<string, Generated>)[slot];
   const m = manifest[slot];
-  return { ...g, alt: m.alt, kind: m.kind as "ai" | "real", focal: m.focal };
+  return { ...g, alt: m.alt, kind: m.kind as "ai" | "real" | "stock", focal: m.focal };
 }
 
 /**
