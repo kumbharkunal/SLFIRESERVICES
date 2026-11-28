@@ -30,14 +30,16 @@ Live: https://slfireservices.vercel.app (noindex) · Repo: https://github.com/ku
 - [x] Mobile pass (320–430 px)
 - [x] Fallback font metrics; inline headline font subset (`npm run fonts:hero`)
 - [x] robots.txt (crawl allowed, page noindex) and sitemap.xml
-- [ ] Polish pass: stop-slop copy, impeccable critique
+- [x] Copy: banned/slop phrases scan clean; range dashes written as words; no repeated sentences (audit)
+- [ ] impeccable critique (optional; the jury round covered the visible issues)
 
 ### QA
 - [x] Playwright (`tests/qa.spec.ts`): Chromium + WebKit, 7 viewports, console, overflow, axe, keyboard, menu ×20, nav theme, reduced motion. 26 pass, 2 skipped (WebKit full-page shots over 32,767 px; WebKit Tab skips links)
 - [x] axe: 0 violations at 1440 and 390
 - [x] Every scroll path lands 84 px clear of the nav (desktop nav early/settled, mobile menu, footer links)
 - [x] Lighthouse local and production (see below)
-- [ ] /build-check (gstack) and jury round, then fixes
+- [x] Jury round (self-score, not independent; evidence in `.jury/`, git-ignored): 6.95 → 7.30 after one fix round. Audit 0 FAIL / 1 WARN (JS 325 KB); all primary hovers move; phone scroll 55 fps at 4× CPU
+- [ ] Still open from the jury: real or AI images for the four stand-ins; JS under 300 KB; one signage detail for the engineering and Instagram lists
 
 ### Ship
 - [x] Vercel project `slfireservices` (CLI deploys), production public when logged out

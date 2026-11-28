@@ -20,7 +20,10 @@ npm run build        # image pipeline, then next build (static)
 npm run images       # turn dropped-in PNGs into right-sized WebP + AVIF (also writes placeholders)
 npm run test:e2e     # Playwright QA (Chromium + WebKit)
 npm run lighthouse   # Lighthouse mobile + desktop against a running server
+npm run fonts:hero   # rebuild the inline headline font (src/app/hero-font.css)
+node scripts/og.mjs  # re-capture the share image from a running production build
 ```
+On a Windows machine, run Lighthouse as `LH_FLAGS=--disable-gpu npm run lighthouse -- <url>`. Headless Chrome there is slow to show its first frame, which skews LCP.
 
 ## Editing content
 - **Every business fact** (phones, address, hours, services, equipment, reviews) lives in `src/content/site.ts`. Unverified items carry `TODO` / `CONFLICT` / `CLIENT-CLAIM` comments.
