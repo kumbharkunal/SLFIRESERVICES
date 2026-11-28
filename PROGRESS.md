@@ -39,7 +39,8 @@ Live: https://slfireservices.vercel.app (noindex) · Repo: https://github.com/ku
 - [x] Every scroll path lands 84 px clear of the nav (desktop nav early/settled, mobile menu, footer links)
 - [x] Lighthouse local and production (see below)
 - [x] Jury round (self-score, not independent; evidence in `.jury/`, git-ignored): 6.95 → 7.30 after one fix round. Audit 0 FAIL / 1 WARN (JS 325 KB); all primary hovers move; phone scroll 55 fps at 4× CPU
-- [ ] Still open from the jury: real or AI images for the four stand-ins; JS under 300 KB; one signage detail for the engineering and Instagram lists
+- [x] Images (28 Nov): Kunal's four AI images in Systems and Why; the work section uses two credited CC BY-SA sample photos from Wikimedia Commons until the client sends project photos (IndiaMART photos removed by Kunal)
+- [ ] Still open from the jury: JS under 300 KB; one signage detail for the engineering and Instagram lists; swap the sample work photos for the client's own
 
 ### Ship
 - [x] Vercel project `slfireservices` (CLI deploys), production public when logged out

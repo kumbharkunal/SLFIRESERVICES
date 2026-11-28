@@ -37,7 +37,7 @@ On a Windows machine, run Lighthouse as `LH_FLAGS=--disable-gpu npm run lighthou
 
 ## Images
 To add an image:
-1. Drop a PNG at the slot's path (see IMAGE_PROMPTS.md).
+1. Drop a PNG or JPEG at the slot's path (see IMAGE_PROMPTS.md).
 2. Run `npm run images`, or just push; the script also runs before `build`.
 
-The script crops each image to the slot's ratio around its focal point, then writes WebP and AVIF versions. Slots without a PNG show a brand-tinted placeholder.
+The script crops each image to the slot's ratio around its focal point, then writes WebP and AVIF versions with a content hash in the name, so a swapped image always gets a fresh URL. Slots without a source image show a brand-tinted placeholder.
