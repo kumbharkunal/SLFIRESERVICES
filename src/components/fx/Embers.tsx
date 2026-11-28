@@ -5,7 +5,7 @@ import { emberState } from "./ember-state";
 
 /**
  * Controlled embers: a canvas-2D particle field behind the hero.
- * - Pre-rendered glow sprites, additive blending, device pixel ratio capped (1.5 desktop / 1 mobile).
+ * - Pre-rendered glow sprites, additive blending; canvas resolution 1.5× max on desktop, 0.5× on phones.
  * - 110 particles on desktop, 36 on mobile. Paused off-screen and in hidden tabs.
  * - `emberState.cool` (driven by scroll) lowers spawn rate and brightness and turns embers into grey smoke.
  */
@@ -22,7 +22,9 @@ export default function Embers() {
 
     const mobile = window.matchMedia("(max-width: 1023.98px)").matches;
     const COUNT = mobile ? 36 : 110;
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
+    // Phones draw at half resolution and let the browser scale up: embers are soft glows, so nothing visible is
+    // lost, and a quarter of the pixels keeps a throttled phone's scroll at frame rate.
+    const dpr = mobile ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     // Sprites: hot (amber core → red halo) and smoke (soft grey).
     const sprite = (stops: [number, string][]) => {
@@ -80,7 +82,14 @@ export default function Embers() {
     let raf = 0;
     let running = false;
     let last = performance.now();
+    let tick = 0;
     const frame = (now: number) => {
+      // Phones update the field at 30 fps: the embers drift slowly, so every other frame reads the same and the
+      // page's own scroll frames keep the main thread. Motion stays time-based (dt), so speeds don't change.
+      if (mobile && tick++ % 2 === 1) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(2.5, (now - last) / 16.67);
       last = now;
       const cool = emberState.cool;
